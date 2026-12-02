@@ -36,7 +36,7 @@ function conceptCard(x, c) {
     const author = Atlas.philosophers.get(c.author);
     const isQuote = c.type === 'q';
     return `
-        <article class="concept-card" data-key="${esc(c.id)}">
+        <article class="concept-card era-${author.era}" data-key="${esc(c.id)}">
             <div class="card-top">
                 <span class="category-badge">${esc(schoolName(c.school))}</span>
                 <span class="kind-badge ${isQuote ? 'q' : 'i'}">${esc(t(isQuote ? 'lbl_quote' : 'lbl_idea'))}</span>
@@ -152,14 +152,38 @@ function updateStreak() {
 }
 
 function renderStats() {
-    $('concepts-count').textContent = Atlas.concepts.length;
-    $('categories-count').textContent = SCHOOLS.filter(s => Atlas.conceptCount.school(s.id) > 0).length;
+    $('explore-counts').textContent = t('explore_counts', {
+        c: Atlas.concepts.length,
+        a: PHILOSOPHERS.length,
+        s: SCHOOLS.filter(s => Atlas.conceptCount.school(s.id) > 0).length
+    });
     $('streak-count').textContent = `${App.streak} ${t('stat_days')}`;
     $('favorites-count').textContent = Favorites.count;
+    $('reflections-count').textContent = Journal.count;
     const btn = $('favorites-only-btn');
     btn.classList.toggle('active', App.favoritesOnly);
     btn.setAttribute('aria-pressed', App.favoritesOnly);
     btn.textContent = `${t('favorites_only')} (${Favorites.count})`;
+}
+
+// ============= NAVEGACIÓN =============
+/** Marca en las barras de navegación la sección visible. */
+function watchScroll() {
+    const btn = document.querySelector('.back-to-top');
+    const update = () => btn.classList.toggle('visible', window.scrollY > 900);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+}
+
+function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    const links = [...document.querySelectorAll('.site-nav a, .bottom-nav a')];
+    const observer = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach(e => {
+            links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['explorar', 'conceptos', 'paradojas', 'bitacora', 'sobre'].forEach(id => $(id) && observer.observe($(id)));
 }
 
 // ============= ARRANQUE =============
@@ -221,7 +245,8 @@ function init() {
 
     Explorer.init({
         onChange: () => App.concepts.refresh(),
-        openParadox: id => Dialogs.openParadox(paradoxById.get(id))
+        openParadox: id => Dialogs.openParadox(paradoxById.get(id)),
+        openConcept: id => Dialogs.openConcept(conceptById.get(id))
     });
 
     Dialogs.init({
@@ -248,6 +273,8 @@ function init() {
         Dialogs.rerender();
     });
 
+    watchSections();
+    watchScroll();
     updateStreak();
     App.concepts.init();
     App.paradoxes.init();

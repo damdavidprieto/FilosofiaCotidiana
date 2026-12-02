@@ -32,7 +32,7 @@ C('ser', 'parmenides', 'presocraticos', 'Poema, fragmento B6', 'q',
    'Você está defendendo uma ideia que, vista com rigor, se contradiz?'],
   ['ser', 'lógica', 'metafísica'], 3);
 
-C('atomos', 'democrito', 'atomismo', 'Fragmento B125', 'q',
+C('atomos', 'democrito', 'atomismo', 'Fragmento B125 (Galeno); cf. B9 (Sexto Empírico, Contra los matemáticos VII.135)', 'q',
   ['Átomos y vacío', 'Por convención hay color, por convención dulce, por convención amargo; en realidad, átomos y vacío.',
    'Distingue lo que las cosas son de lo que añadimos nosotros al percibirlas. Esa distancia entre realidad y percepción es el punto de partida de la ciencia.',
    '¿Qué atribuyes a la realidad que en verdad procede de tu manera de percibirla?'],
@@ -40,8 +40,8 @@ C('atomos', 'democrito', 'atomismo', 'Fragmento B125', 'q',
    'Distinga o que as coisas são do que acrescentamos nós ao percebê-las. Essa distância entre realidade e percepção é o ponto de partida da ciência.',
    'O que você atribui à realidade que na verdade vem do seu modo de percebê-la?'],
   ['átomos', 'percepción', 'naturaleza'], 2,
-  ['El fragmento nos llega a través de Galeno; los especialistas discuten cuánto conserva de la formulación original.',
-   'O fragmento nos chega por meio de Galeno; os especialistas discutem quanto conserva da formulação original.']);
+  ['La frase nos llega en dos versiones: la de Galeno (B125) y la de Sexto Empírico (B9). Ninguna obra de Demócrito se conserva entera.',
+   'A frase nos chega em duas versões: a de Galeno (B125) e a de Sexto Empírico (B9). Nenhuma obra de Demócrito se conserva inteira.']);
 
 // ----- Sócrates -----
 C('ignorancia-socratica', 'socrates', 'socratica', 'Platón, Apología 21d', 'q',

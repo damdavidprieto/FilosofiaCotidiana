@@ -11,7 +11,8 @@
 ## ✨ Qué ofrece
 
 - **152 conceptos** de 100 autores y 36 corrientes (Grecia, Roma, China, India, Edad Media, Moderna y Contemporánea). Cada uno incluye **autor, fuente concreta, aplicación práctica y pregunta de reflexión**.
-- **Explorar por corriente, época o autor**, combinando con búsqueda y favoritos.
+- **Explorar por corriente, época o autor**: fichas con descripción, autores en orden cronológico y conceptos; selectores en la lista de conceptos y enlaces compartibles (`#/autor/kant`, `#/corriente/estoicismo`, `#/epoca/moderna`, `#/linaje/platon`) que funcionan con el botón «atrás».
+- **Obras de cada autor**: ~230 obras principales con fecha y enlace de consulta (Google Libros; Proyecto Gutenberg para autores en dominio público). Se indica cuándo un autor no escribió (Sócrates, Buda), cuándo solo hay fragmentos (presocráticos) o cuándo sus lecciones las recogieron discípulos (Epicteto).
 - **Mapa de linaje**: quién fue maestro directo (línea continua) o influencia (línea discontinua) de quién, con cadena de maestros por autor.
 - **19 paradojas** con su fuente real y notas cuando la atribución popular es errónea.
 - **Bilingüe ES / PT** sin recargar la página; todo el contenido está en ambos idiomas.
@@ -26,6 +27,8 @@ Cada concepto es de uno de dos tipos, y la interfaz lo indica:
 | --- | --- |
 | **Cita** | Texto de una obra concreta (se indica pasaje o edición), **traducido por el proyecto**. |
 | **Idea resumida** | Paráfrasis de una idea del autor. Nunca se entrecomilla ni se presenta como cita literal. |
+
+En diciembre de 2026 se contrastaron 30 de las citas más delicadas con Wikiquote, Wikisource y textos canónicos; las que no pudieron localizarse literalmente se pasaron a «idea resumida» con una nota (p. ej. Schopenhauer y Alain).
 
 Cuando una frase famosa se atribuye mal (p. ej. «solo sé que no sé nada», «somos lo que hacemos repetidamente», la «navaja de Ockham» o la tesis–antítesis–síntesis de Hegel) el concepto lleva una **nota de atribución**. Las traducciones no sustituyen a la obra original; el contenido se ha escrito a partir de fuentes y manuales de referencia, pero **no ha pasado una revisión por pares externa**. Si encuentras un error, abre una incidencia.
 
@@ -51,6 +54,7 @@ js/
   data/                       Contenido bilingüe { es, pt }
     taxonomy.js                 Épocas, carriles del mapa y corrientes
     philosophers.js             Autores con maestros e influencias
+    works.js                    Obras principales de cada autor
     concepts/                   Conceptos por periodo (antigua, oriental, medieval, moderna…)
     paradoxes.js                Paradojas
   features/                   Una responsabilidad por archivo
@@ -82,6 +86,8 @@ C('id-unico', 'autor-id', 'corriente-id', 'Obra, capítulo/pasaje', 'q',   // 'q
 **Un autor** (en `js/data/philosophers.js`): `_p(id, nombre, nacimiento, muerte, [corrientes], [maestros directos], [influencias], [bio es, bio pt], { approx, label })`.
 Usa **`teachers`** solo si el maestro enseñó personalmente al autor; para el resto usa **`influences`**. Un maestro o influencia debe ser anterior al autor (lo comprueba el validador).
 
+**Sus obras** (en `js/data/works.js`): `W(id, estado, [[fecha, título es, título pt], …], nota?)`, con estado `books`, `fragments`, `compiled` o `none`.
+
 **Después, valida:**
 
 ```bash
@@ -101,8 +107,8 @@ node tools/e2e.js                              # pruebas en navegador
 
 Las contribuciones son bienvenidas: conceptos, paradojas, correcciones de atribución o de traducción. Toda aportación debe indicar la **fuente concreta** y pasar `node tools/check-data.js`.
 
-## 📜 Licencia y autoría
+## 📜 Licencia
 
-MIT. Proyecto de **David Prieto** · [@damdavidprieto](https://github.com/damdavidprieto)
+MIT.
 
 *"La filosofía no es solo para académicos. Es para todos los que se hacen preguntas."*

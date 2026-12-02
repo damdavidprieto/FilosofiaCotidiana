@@ -15,7 +15,7 @@ const load = file => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf
 vm.runInContext("const I18n = { lang: 'es', SOURCE_LANG: 'es' };", ctx);
 const conceptFiles = fs.readdirSync(path.join(root, 'js/data/concepts'))
     .filter(f => f !== '_helper.js').sort().map(f => 'js/data/concepts/' + f);
-['js/data/taxonomy.js', 'js/data/philosophers.js', 'js/data/concepts/_helper.js',
+['js/data/taxonomy.js', 'js/data/philosophers.js', 'js/data/works.js', 'js/data/concepts/_helper.js',
  ...conceptFiles, 'js/data/paradoxes.js', 'js/core/atlas.js'].forEach(load);
 
 const get = expr => vm.runInContext(expr, ctx);
@@ -63,6 +63,18 @@ PH.forEach(p => {
         }
     }
 });
+
+// ---- obras
+const WO = get('WORKS');
+PH.forEach(p => {
+    const w = WO[p.id];
+    if (!w) return err(`autor ${p.id}: sin entrada de obras (W) en works.js`);
+    ['books', 'fragments', 'compiled', 'none'].includes(w.status) || err(`obras ${p.id}: estado inválido «${w.status}»`);
+    if (w.status === 'books' && !w.works.length) err(`obras ${p.id}: estado 'books' sin obras`);
+    if (w.status === 'none' && w.works.length) err(`obras ${p.id}: estado 'none' con obras`);
+    w.works.forEach(x => ['es', 'pt'].forEach(l => nonEmpty(x.title[l]) || err(`obras ${p.id}: título ${l} vacío`)));
+});
+Object.keys(WO).forEach(id => phIds.has(id) || err(`works.js: autor inexistente «${id}»`));
 
 // ---- conceptos
 CO.forEach(c => {
@@ -119,6 +131,7 @@ console.log('Autores por época: ' + ERAS.map(e => `${e.id} ${era(e.id)}`).join(
 const noConcepts = PH.filter(p => !CO.some(c => c.author === p.id)).map(p => p.id);
 console.log(`Autores solo de enlace (sin conceptos): ${noConcepts.length} → ${noConcepts.join(', ')}`);
 const edges = PH.reduce((n, p) => n + p.teachers.length, 0), infl = PH.reduce((n, p) => n + p.influences.length, 0);
+console.log(`Obras listadas: ${Object.values(WO).reduce((n, w) => n + w.works.length, 0)} (autores sin escritos conservados: ${Object.values(WO).filter(w => w.status === 'none').length})`);
 console.log(`Relaciones: ${edges} de maestro directo, ${infl} de influencia`);
 warnings.forEach(w => console.log('  aviso: ' + w));
 errors.forEach(e => console.log('  ERROR: ' + e));

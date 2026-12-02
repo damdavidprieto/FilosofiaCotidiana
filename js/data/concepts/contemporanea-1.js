@@ -30,14 +30,16 @@ C('lechuza-de-minerva', 'hegel', 'idealismo-aleman', 'Principios de la filosofí
    'Que experiência recente você entenderá melhor com um pouco mais de distância?'],
   ['historia', 'comprensión', 'tiempo'], 2);
 
-C('querer-lo-que-quieres', 'schopenhauer', 'voluntarismo', 'Sobre la libertad de la voluntad (1839)', 'q',
-  ['Hacer lo que quieres, no querer lo que quieres', 'El hombre puede hacer lo que quiere, pero no puede querer lo que quiere.',
+C('querer-lo-que-quieres', 'schopenhauer', 'voluntarismo', 'Sobre la libertad de la voluntad (1839)', 'i',
+  ['Hacer lo que quieres, no querer lo que quieres', 'Somos libres de hacer lo que queremos, pero no de elegir qué queremos: la voluntad brota del carácter, que no elegimos.',
    'Tus deseos no los eliges del todo: vienen de tu carácter, tu historia y tu biología. Conocerlos te permite actuar con más lucidez.',
    '¿De dónde viene realmente un deseo que sientes como «tuyo»?'],
-  ['Fazer o que quer, não querer o que quer', 'O homem pode fazer o que quer, mas não pode querer o que quer.',
+  ['Fazer o que quer, não querer o que quer', 'Somos livres para fazer o que queremos, mas não para escolher o que queremos: a vontade brota do caráter, que não escolhemos.',
    'Seus desejos você não escolhe totalmente: vêm do seu caráter, sua história e sua biologia. Conhecê-los permite agir com mais lucidez.',
    'De onde vem realmente um desejo que você sente como «seu»?'],
-  ['voluntad', 'libertad', 'deseo'], 2);
+  ['voluntad', 'libertad', 'deseo'], 2,
+  ['La frase «el hombre puede hacer lo que quiere, pero no querer lo que quiere» circula atribuida a este ensayo (la popularizó Einstein), pero no hemos podido localizarla literalmente; por eso se presenta como idea.',
+   'A frase «o homem pode fazer o que quer, mas não querer o que quer» circula atribuída a este ensaio (popularizada por Einstein), mas não conseguimos localizá-la literalmente; por isso é apresentada como ideia.']);
 
 C('angustia', 'kierkegaard', 'existencialismo', 'El concepto de la angustia (1844)', 'q',
   ['La angustia como vértigo de la libertad', 'La angustia es el vértigo de la libertad.',
@@ -49,13 +51,15 @@ C('angustia', 'kierkegaard', 'existencialismo', 'El concepto de la angustia (184
   ['angustia', 'libertad', 'elección'], 2);
 
 C('vivir-hacia-delante', 'kierkegaard', 'existencialismo', 'Diarios, 1843 (IV A 164)', 'q',
-  ['Comprender hacia atrás, vivir hacia adelante', 'La vida solo puede comprenderse hacia atrás, pero hay que vivirla hacia adelante.',
+  ['Comprender hacia atrás, vivir hacia adelante', 'Es completamente cierto, como dicen los filósofos, que la vida debe comprenderse hacia atrás. Pero olvidan la otra proposición: que debe vivirse hacia adelante.',
    'No esperes tener todo claro para decidir: el sentido completo de una etapa solo se ve cuando ha pasado. Actúa con la mejor información disponible.',
    '¿Qué decisión estás aplazando por querer una certeza que no llegará?'],
-  ['Compreender para trás, viver para a frente', 'A vida só pode ser compreendida para trás, mas tem de ser vivida para a frente.',
+  ['Compreender para trás, viver para a frente', 'É perfeitamente verdade, como dizem os filósofos, que a vida deve ser compreendida para trás. Mas esquecem a outra proposição: que deve ser vivida para a frente.',
    'Não espere ter tudo claro para decidir: o sentido completo de uma etapa só se vê quando ela passou. Aja com a melhor informação disponível.',
    'Que decisão você está adiando por querer uma certeza que não virá?'],
-  ['tiempo', 'decisión', 'incertidumbre'], 1);
+  ['tiempo', 'decisión', 'incertidumbre'], 1,
+  ['La versión breve y popular («la vida solo puede comprenderse hacia atrás…») es una condensación de esta entrada del diario.',
+   'A versão breve e popular («a vida só pode ser compreendida para trás…») é uma condensação desta entrada do diário.']);
 
 // ----- Marx -----
 C('alienacion', 'marx', 'marxismo', 'Manuscritos económico-filosóficos (1844), «El trabajo enajenado»', 'i',

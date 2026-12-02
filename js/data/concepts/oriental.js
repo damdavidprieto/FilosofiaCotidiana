@@ -155,7 +155,7 @@ C('vacuidad', 'nagarjuna', 'budismo', 'Mulamadhyamakakarika 24.18', 'q',
   ['«Vacío» no significa nada: significa carencia de existencia independiente. Hay varias traducciones del verso.',
    '«Vazio» não significa nada: significa carência de existência independente. Há várias traduções do verso.']);
 
-C('bodhisattva', 'shantideva', 'budismo', 'Bodhicaryavatara III, 17–18', 'q',
+C('bodhisattva', 'shantideva', 'budismo', 'Bodhicaryavatara III, 17–18 (la numeración varía según la edición)', 'q',
   ['El ideal del bodisatva', 'Que yo sea protector de los desamparados, guía de los que viajan, barca y puente para quienes quieren cruzar.',
    'Practica la compasión activa: pregúntate cómo tu acción de hoy podría ayudar a alguien más a avanzar.',
    '¿A quién podrías ser de ayuda hoy sin esperar nada a cambio?'],

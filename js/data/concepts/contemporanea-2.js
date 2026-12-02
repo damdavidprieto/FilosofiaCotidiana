@@ -1,7 +1,7 @@
 /** Conceptos · Siglo XX y actualidad */
 
 // ----- Sociología y teoría social -----
-C('poder-weber', 'weber', 'sociologia', 'Economía y sociedad (1922), cap. I, §16', 'q',
+C('poder-weber', 'weber', 'sociologia', 'Economía y sociedad (1922), parte I, cap. 1, §16 (p. 28 de la 1.ª ed.)', 'q',
   ['Qué es el poder', 'Poder significa la probabilidad de imponer la propia voluntad, dentro de una relación social, incluso contra toda resistencia.',
    'Identifica dónde ejerces poder y dónde lo sufres en tus relaciones. Weber distingue esa capacidad de la dominación legítima, que se acepta como válida.',
    '¿En qué relación tuya el poder está más desigualmente repartido?'],
@@ -20,16 +20,16 @@ C('etica-responsabilidad', 'weber', 'sociologia', 'La política como vocación (
   ['responsabilidad', 'política', 'consecuencias'], 3);
 
 // ----- Filosofía moral francesa -----
-C('optimismo-de-voluntad', 'alain', 'moral-francesa', 'Propos sur le bonheur (1928)', 'q',
-  ['El optimismo es de voluntad', 'El pesimismo es de humor; el optimismo es de voluntad.',
-   'Alain sostiene que el ánimo sombrío es un estado pasajero, mientras que el optimismo es una decisión que se sostiene. Elige cómo responder, aunque el humor no acompañe.',
+C('optimismo-de-voluntad', 'alain', 'moral-francesa', 'Propos sur le bonheur (1925; ed. ampliada 1928)', 'i',
+  ['El optimismo es de voluntad', 'Para Alain, el mal humor y el pesimismo nos llegan solos, como el cansancio; el optimismo, en cambio, es una decisión que hay que sostener.',
+   'El ánimo sombrío es un estado pasajero; el optimismo, una decisión. Elige cómo responder aunque el humor no acompañe.',
    '¿Qué pequeña acción podrías hacer hoy aunque tu estado de ánimo no acompañe?'],
-  ['O otimismo é de vontade', 'O pessimismo é de humor; o otimismo é de vontade.',
-   'Alain sustenta que o ânimo sombrio é um estado passageiro, enquanto o otimismo é uma decisão que se sustenta. Escolha como responder, mesmo que o humor não acompanhe.',
+  ['O otimismo é de vontade', 'Para Alain, o mau humor e o pessimismo chegam sozinhos, como o cansaço; o otimismo, por outro lado, é uma decisão que é preciso sustentar.',
+   'O ânimo sombrio é um estado passageiro; o otimismo, uma decisão. Escolha como responder mesmo que o humor não acompanhe.',
    'Que pequena ação você poderia fazer hoje mesmo que seu estado de ânimo não acompanhe?'],
   ['voluntad', 'ánimo', 'felicidad'], 1,
-  ['Alain escribió breves «propos» diarios; la frase aparece en «Propos sur le bonheur» (1928).',
-   'Alain escreveu breves «propos» diários; a frase aparece em «Propos sur le bonheur» (1928).']);
+  ['La frase «el pesimismo es de humor; el optimismo es de voluntad» se cita a menudo como de Alain, pero no hemos podido localizarla en el texto de los «Propos»; por eso se presenta como idea.',
+   'A frase «o pessimismo é de humor; o otimismo é de vontade» é frequentemente citada como de Alain, mas não conseguimos localizá-la no texto dos «Propos»; por isso é apresentada como ideia.']);
 
 C('atencion', 'weil', 'moral-francesa', 'Carta a Joë Bousquet, 13 de abril de 1942', 'q',
   ['La atención como generosidad', 'La atención es la forma más rara y más pura de generosidad.',

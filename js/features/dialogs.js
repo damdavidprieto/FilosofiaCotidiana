@@ -8,6 +8,8 @@ const Dialogs = (() => {
     const pickName = p => I18n.pick(p.name);
     let conceptEl, paradoxEl, handlers = {}, currentConcept = null, currentParadox = null;
 
+    const closeX = () => `<button class="dialog-x" data-close aria-label="${esc(t('btn_close'))}">✕</button>`;
+
     function bind(dialog) {
         dialog.addEventListener('click', e => {
             if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
@@ -90,18 +92,18 @@ const Dialogs = (() => {
         },
         openConcept(concept) {
             currentConcept = concept;
-            conceptEl.innerHTML = `<div class="dialog-body">${conceptHtml(concept)}</div>`;
+            conceptEl.innerHTML = `<div class="dialog-body">${closeX()}${conceptHtml(concept)}</div>`;
             show(conceptEl);
         },
         openParadox(paradox) {
             currentParadox = paradox;
-            paradoxEl.innerHTML = `<div class="dialog-body">${paradoxHtml(paradox)}</div>`;
+            paradoxEl.innerHTML = `<div class="dialog-body">${closeX()}${paradoxHtml(paradox)}</div>`;
             show(paradoxEl);
         },
         /** Repinta lo que esté abierto (cambio de idioma, favorito). */
         rerender() {
-            if (currentConcept && conceptEl.open) conceptEl.innerHTML = `<div class="dialog-body">${conceptHtml(currentConcept)}</div>`;
-            if (currentParadox && paradoxEl.open) paradoxEl.innerHTML = `<div class="dialog-body">${paradoxHtml(currentParadox)}</div>`;
+            if (currentConcept && conceptEl.open) conceptEl.innerHTML = `<div class="dialog-body">${closeX()}${conceptHtml(currentConcept)}</div>`;
+            if (currentParadox && paradoxEl.open) paradoxEl.innerHTML = `<div class="dialog-body">${closeX()}${paradoxHtml(currentParadox)}</div>`;
         }
     };
 })();

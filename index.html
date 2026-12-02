@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Filosofía Cotidiana: conceptos de la filosofía occidental y oriental con su fuente, explorables por corriente, época y autor, con el linaje de maestros y discípulos.">
     <meta name="keywords" content="filosofía, estoicismo, existencialismo, corrientes filosóficas, linaje de filósofos, reflexión, sabiduría">
-    <meta name="author" content="David Prieto">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
@@ -15,6 +14,8 @@
 
     <title>Filosofía Cotidiana - Conceptos, autores y linajes</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -72,30 +73,11 @@
             </div>
         </section>
 
-        <!-- ESTADÍSTICAS -->
-        <div class="stats-dashboard">
-            <div class="stat-card">
-                <div class="stat-value" id="concepts-count">0</div>
-                <div class="stat-label" data-i18n="stat_concepts">Conceptos</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" id="categories-count">0</div>
-                <div class="stat-label" data-i18n="stat_categories">Corrientes</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" id="streak-count">0</div>
-                <div class="stat-label" data-i18n="stat_streak">Racha 🔥</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" id="favorites-count">0</div>
-                <div class="stat-label" data-i18n="stat_favorites">Favoritos</div>
-            </div>
-        </div>
-
         <!-- EXPLORAR: corriente, época, autor y linaje -->
         <section class="explore-section" id="explorar" data-view="explore">
             <h2 class="section-title" data-i18n="section_explore">🧭 Explorar el pensamiento</h2>
             <p class="section-subtitle" data-i18n="explore_subtitle">Entra por la corriente, la época o el autor, o recorre quién fue maestro de quién.</p>
+            <p class="explore-counts" id="explore-counts"></p>
             <div class="tabs" role="tablist">
                 <button class="tab active" role="tab" data-action="explore-tab" data-tab="schools" aria-selected="true" data-i18n="tab_schools">Corrientes</button>
                 <button class="tab" role="tab" data-action="explore-tab" data-tab="eras" aria-selected="false" data-i18n="tab_eras">Épocas</button>
@@ -103,8 +85,8 @@
                 <button class="tab" role="tab" data-action="explore-tab" data-tab="lineage" aria-selected="false" data-i18n="tab_lineage">Linaje</button>
             </div>
             <p class="tab-hint" data-role="hint"></p>
-            <div class="tab-panel" data-role="panel"></div>
             <div class="context" data-role="context" aria-live="polite"></div>
+            <div class="tab-panel" data-role="panel"></div>
         </section>
 
         <!-- CONCEPTOS -->
@@ -118,6 +100,7 @@
                 </div>
                 <button class="btn-secondary toggle-btn" id="favorites-only-btn" data-action="toggle-favorites-only" aria-pressed="false">♥ Solo favoritos</button>
             </div>
+            <div class="filter-selects" data-role="filter-selects"></div>
             <div class="active-filters" data-role="active-filters" hidden></div>
             <p class="results-count" data-role="count" aria-live="polite"></p>
 
@@ -165,6 +148,15 @@
                     <p class="privacy-note" data-i18n="privacy_note">🔒 Privacidad total: tus datos nunca salen de este navegador.</p>
                 </div>
 
+                <div class="progress">
+                    <h3 data-i18n="section_progress">Tu progreso</h3>
+                    <div class="stats-dashboard">
+                        <div class="stat-card"><div class="stat-value" id="streak-count">0</div><div class="stat-label" data-i18n="stat_streak">Racha 🔥</div></div>
+                        <div class="stat-card"><div class="stat-value" id="favorites-count">0</div><div class="stat-label" data-i18n="stat_favorites">Favoritos</div></div>
+                        <div class="stat-card"><div class="stat-value" id="reflections-count">0</div><div class="stat-label" data-i18n="stat_reflections">Reflexiones</div></div>
+                    </div>
+                </div>
+
                 <div class="journal-history" id="journal-history" hidden>
                     <h3 data-i18n="journal_title">Mis reflexiones</h3>
                     <div id="journal-entries-list"></div>
@@ -187,9 +179,7 @@
                 <h3 class="about-subtitle" data-i18n="about_sources_title">Criterio de fuentes</h3>
                 <p data-i18n="about_sources_text">Distinguimos entre «cita» e «idea resumida».</p>
                 <p class="about-credits">
-                    Creado con rigor por <strong>David Prieto</strong> |
-                    <a href="https://github.com/damdavidprieto/FilosofiaCotidiana" target="_blank" rel="noopener" class="link">GitHub</a> |
-                    MIT License
+                    <a href="https://github.com/damdavidprieto/FilosofiaCotidiana" target="_blank" rel="noopener" class="link" data-i18n="about_code">Código abierto en GitHub</a> · MIT License
                 </p>
             </div>
         </section>
@@ -205,6 +195,14 @@
     <dialog class="detail-dialog" id="concept-dialog" aria-labelledby="concept-dialog-title"></dialog>
     <dialog class="detail-dialog" id="paradox-dialog" aria-labelledby="paradox-dialog-title"></dialog>
 
+    <!-- NAVEGACIÓN INFERIOR (móvil) -->
+    <nav class="bottom-nav" aria-label="Secciones">
+        <a href="#explorar"><span aria-hidden="true">🧭</span><span data-i18n="nav_explore">Explorar</span></a>
+        <a href="#conceptos"><span aria-hidden="true">📚</span><span data-i18n="nav_concepts">Conceptos</span></a>
+        <a href="#paradojas"><span aria-hidden="true">🎭</span><span data-i18n="nav_paradoxes">Paradojas</span></a>
+        <a href="#bitacora"><span aria-hidden="true">📝</span><span data-i18n="nav_journal">Bitácora</span></a>
+    </nav>
+
     <button class="back-to-top" data-action="scroll-top" data-i18n-title="btn_top" aria-label="Volver arriba">↑</button>
 
     <!-- Scripts (orden: core → datos → atlas → features → app) -->
@@ -213,6 +211,7 @@
     <script src="js/core/i18n.js"></script>
     <script src="js/data/taxonomy.js"></script>
     <script src="js/data/philosophers.js"></script>
+    <script src="js/data/works.js"></script>
     <script src="js/data/concepts/_helper.js"></script>
     <script src="js/data/concepts/antigua.js"></script>
     <script src="js/data/concepts/oriental.js"></script>

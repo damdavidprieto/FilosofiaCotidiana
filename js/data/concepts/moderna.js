@@ -194,9 +194,11 @@ C('principio-de-utilidad', 'bentham', 'utilitarismo', 'Fragmento sobre el gobier
   ['O princípio de utilidade', 'Uma ação é correta na medida em que aumenta a felicidade das pessoas afetadas: Bentham fala da «maior felicidade do maior número».',
    'Diante de uma decisão que afeta vários, conte honestamente como afetará cada um. Evite ponderar só o que o beneficia.',
    'Quem sua próxima decisão afeta e como o faria em termos de bem-estar?'],
-  ['utilidad', 'felicidad', 'consecuencias'], 1);
+  ['utilidad', 'felicidad', 'consecuencias'], 1,
+  ['La fórmula «la mayor felicidad para el mayor número» es anterior a Bentham: aparece en Francis Hutcheson (1725). Bentham la convirtió en el principio central de su teoría.',
+   'A fórmula «a maior felicidade para o maior número» é anterior a Bentham: aparece em Francis Hutcheson (1725). Bentham a converteu no princípio central de sua teoria.']);
 
-C('placeres-superiores', 'mill', 'utilitarismo', 'Utilitarismo (1863), cap. 2', 'q',
+C('placeres-superiores', 'mill', 'utilitarismo', 'El utilitarismo (1861 en revista; libro 1863), cap. 2', 'q',
   ['Placeres de distinta calidad', 'Es mejor ser un ser humano insatisfecho que un cerdo satisfecho; mejor ser Sócrates insatisfecho que un necio satisfecho.',
    'Mill corrige a Bentham: no todos los placeres valen lo mismo. Pregúntate si lo que te da placer también te hace crecer.',
    '¿Qué placer de tu rutina podrías reemplazar por otro más enriquecedor?'],

@@ -38,7 +38,7 @@ const ok = (name, cond, extra = '') => {
 
     // ----- carga y datos -----
     ok('sin errores al cargar', errors.length === 0, errors.join(' | '));
-    ok('estadísticas reales', (await text('#concepts-count')) === String(await page.evaluate(() => CONCEPTS.length)));
+    ok('recuento real en «Explorar»', (await text('#explore-counts')).startsWith(String(await page.evaluate(() => CONCEPTS.length))));
     ok('10 tarjetas por página en escritorio', (await count(cards)) === 10);
     ok('migración de favoritos antiguos (1 válido de 2)', (await text('#favorites-count')) === '1');
     ok('tarjetas muestran fuente y tipo (cita/idea)', (await count(cards + ' .source')) === 10 && (await count(cards + ' .kind-badge')) === 10);
@@ -65,9 +65,23 @@ const ok = (name, cond, extra = '') => {
     const chain = await page.locator('.context-card .chain li').allTextContents();
     ok('cadena de maestros de Aristóteles = Sócrates → Platón → Aristóteles', chain.map(s => s.trim()).join('>') === 'Sócrates>Platón>Aristóteles', chain.join('>'));
     ok('filtra conceptos del autor', (await count(cards)) === 8);
+    ok('URL compartible del autor', await page.evaluate(() => location.hash) === '#/autor/aristoteles');
+    ok('ficha con obras principales', (await count('.context-card .works li')) >= 4);
+    ok('enlace de consulta de obra', (await page.getAttribute('.context-card .work-link', 'href')).startsWith('https://www.google.com/search?tbm=bks'));
+    ok('enlace a textos de dominio público', (await count('.context-card .ext-links a')) === 2);
+    ok('conceptos del autor en la ficha', (await count('.context-card .concept-chip')) === 8);
     await page.click('.context-card .relation .chip:has-text("Platón")');
     const students = await page.locator('.context-card .relation:has(h4:text("Discípulos")) .chip').allTextContents();
     ok('Platón: discípulo directo Aristóteles', students.some(s => s.includes('Aristóteles')), students.join(','));
+    await page.goBack();
+    ok('botón «atrás» vuelve al autor anterior', await page.evaluate(() => location.hash) === '#/autor/aristoteles' && (await text('.context-card h3')) === 'Aristóteles');
+    await page.click('[data-remove=all]');
+    await page.selectOption('[data-filter=school]', 'estoicismo');
+    ok('selector de corriente en «Conceptos»', (await count(cards)) === 9);
+    await page.selectOption('[data-filter=era]', 'antigua');
+    ok('corriente + época con selectores', (await count(cards)) === 9 && (await count('[data-role=active-filters] .chip.removable')) === 2);
+    await page.click('[data-remove=all]');
+    ok('autor sin escritos lo indica (Sócrates)', await page.evaluate(() => WORKS.socrates.status === 'none'));
 
     // ----- mapa de linaje -----
     await page.click('[data-tab=lineage]');
@@ -141,6 +155,11 @@ const ok = (name, cond, extra = '') => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(200);
     ok('móvil: 5 tarjetas', (await count(cards)) === 5, await count(cards));
+    ok('móvil: barra de navegación inferior visible', await page.isVisible('.bottom-nav'));
+    await page.click(cards + ':first-child [data-action=detail]');
+    const box = await page.locator('#concept-dialog').boundingBox();
+    ok('móvil: el detalle ocupa toda la pantalla', box.width >= 389 && box.height >= 840, `${box.width}x${box.height}`);
+    await page.click('#concept-dialog .dialog-x');
     ok('móvil: sin desbordamiento horizontal de la página', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await page.click('[data-tab=lineage]');
     ok('móvil: el mapa se desplaza dentro de su contenedor', await page.evaluate(() => {
