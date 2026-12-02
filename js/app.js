@@ -255,6 +255,8 @@ function watchSections() {
 // ============= ARRANQUE =============
 const ACTIONS = {
     'toggle-theme': () => Theme.toggle(),
+    'toggle-palettes': () => Theme.toggleMenu(),
+    'set-palette': el => { Theme.setPalette(el.dataset.palette); Theme.closeMenu(); },
     'set-lang': el => I18n.set(el.dataset.lang),
     'featured-next': () => {
         let next = randomConcept();

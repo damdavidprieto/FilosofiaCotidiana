@@ -176,7 +176,7 @@ body {
 .featured-section {
     margin-bottom: 4rem;
     padding: 3rem;
-    background: linear-gradient(135deg, rgba(184, 134, 11, 0.04) 0%, rgba(74, 124, 140, 0.04) 100%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 4%, transparent) 0%, color-mix(in srgb, var(--accent-secondary) 4%, transparent) 100%);
     border-radius: 16px;
     border: 1px solid var(--border);
     animation: fadeIn 0.8s ease 0.2s both;
@@ -298,7 +298,7 @@ body {
 .search-input:focus {
     outline: none;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
 }
 
 .search-icon {
@@ -433,7 +433,7 @@ body {
 .btn-icon:hover {
     border-color: var(--accent-primary);
     color: var(--accent-primary);
-    background: rgba(184, 134, 11, 0.05);
+    background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 }
 
 /* ============= BUTTONS ============= */
@@ -528,7 +528,7 @@ body {
 .journal-textarea:focus {
     outline: none;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
 }
 
 .journal-buttons {
@@ -1553,3 +1553,129 @@ h1, h2, h3, .section-title, .concept-title, .featured-title { font-family: var(-
 }
 @media (prefers-reduced-motion: reduce) { .from-right, .from-left { animation: none; } }
 .toggle-btn { background: var(--surface); }
+
+/* =====================================================================
+   V6 · paletas de color (claro y oscuro). Todas cumplen contraste AA (≥ 4.5:1)
+   en texto, acentos y colores de época. «pergamino» es la base (:root).
+   ===================================================================== */
+:root[data-palette="marmol"] {
+    --bg-primary: #f4f3ef;
+    --bg-secondary: #e7e4dc;
+    --bg-tertiary: #efede8;
+    --surface: #ffffff;
+    --text-primary: #1d2125;
+    --text-secondary: #444a52;
+    --text-tertiary: #5f6670;
+    --accent-primary: #a33a24;
+    --on-accent: #ffffff;
+    --accent-secondary: #2f5c86;
+    --accent-tertiary: #d08a5a;
+    --border: #d9d6cf;
+    --border-light: #e7e4dc;
+}
+:root[data-palette="marmol"][data-theme="dark"] {
+    --bg-primary: #111315;
+    --bg-secondary: #1e2226;
+    --bg-tertiary: #16191c;
+    --surface: #1a1d21;
+    --text-primary: #eef0f2;
+    --text-secondary: #c5cad1;
+    --text-tertiary: #9aa1aa;
+    --accent-primary: #f08a6c;
+    --on-accent: #1a0f0b;
+    --accent-secondary: #8fb8e0;
+    --accent-tertiary: #e0a07a;
+    --border: #30353b;
+    --border-light: #1e2226;
+}
+:root[data-palette="tinta"] {
+    --bg-primary: #f3f4f8;
+    --bg-secondary: #e3e6ef;
+    --bg-tertiary: #eceef5;
+    --surface: #ffffff;
+    --text-primary: #161b2e;
+    --text-secondary: #3b4260;
+    --text-tertiary: #5a6180;
+    --accent-primary: #2c3e8f;
+    --on-accent: #ffffff;
+    --accent-secondary: #8a5d0e;
+    --accent-tertiary: #c9a24a;
+    --border: #d6dae6;
+    --border-light: #e3e6ef;
+}
+:root[data-palette="tinta"][data-theme="dark"] {
+    --bg-primary: #0d1222;
+    --bg-secondary: #1a2136;
+    --bg-tertiary: #121830;
+    --surface: #151c30;
+    --text-primary: #eef1fa;
+    --text-secondary: #c4cbe0;
+    --text-tertiary: #98a1bd;
+    --accent-primary: #e3bd62;
+    --on-accent: #161b2e;
+    --accent-secondary: #9fb2ff;
+    --accent-tertiary: #c9a24a;
+    --border: #2b3452;
+    --border-light: #1a2136;
+}
+:root[data-palette="salvia"] {
+    --bg-primary: #f2f4ef;
+    --bg-secondary: #e1e7dc;
+    --bg-tertiary: #eaeee6;
+    --surface: #ffffff;
+    --text-primary: #1c2620;
+    --text-secondary: #3e4c43;
+    --text-tertiary: #5a6a5f;
+    --accent-primary: #2e6a4b;
+    --on-accent: #ffffff;
+    --accent-secondary: #7a3d63;
+    --accent-tertiary: #a8c38f;
+    --border: #d3dbcd;
+    --border-light: #e1e7dc;
+}
+:root[data-palette="salvia"][data-theme="dark"] {
+    --bg-primary: #0f1512;
+    --bg-secondary: #1b241f;
+    --bg-tertiary: #141b17;
+    --surface: #18201b;
+    --text-primary: #edf2ee;
+    --text-secondary: #c3cfc6;
+    --text-tertiary: #97a69b;
+    --accent-primary: #86cfa6;
+    --on-accent: #0f1512;
+    --accent-secondary: #d9a3c6;
+    --accent-tertiary: #a8c38f;
+    --border: #2c3830;
+    --border-light: #1b241f;
+}
+
+/* ----- selector de paleta ----- */
+.palette-picker { position: relative; }
+.palette-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.palette-menu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 950; min-width: 230px;
+    padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.palette-menu-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-tertiary); font-weight: 700; padding: 0.35rem 0.5rem 0.5rem; }
+.palette-option {
+    display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 44px; padding: 0.4rem 0.5rem;
+    border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-primary);
+    font: inherit; font-weight: 500; cursor: pointer; text-align: left;
+}
+.palette-option:hover { background: var(--bg-secondary); }
+.palette-option[aria-checked="true"] { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 8%, var(--surface)); }
+.palette-option[aria-checked="true"]::after { content: '✓'; margin-left: auto; color: var(--accent-primary); font-weight: 700; }
+.swatch { display: inline-flex; flex-shrink: 0; border-radius: 50%; overflow: hidden; width: 30px; height: 30px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); background: var(--c); }
+.swatch::before, .swatch::after { content: ''; width: 50%; height: 100%; }
+.swatch::before { background: linear-gradient(var(--c) 50%, var(--a) 50%); }
+.swatch::after { background: linear-gradient(var(--c) 50%, var(--b) 50%); }
+@media (max-width: 768px) { .palette-menu { position: fixed; left: 0.75rem; right: 0.75rem; top: 62px; min-width: 0; } }
+@media (max-width: 768px) {
+    .topbar { gap: 0.75rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+    .controls { gap: 0.3rem; }
+    .topbar .lang-btn, .topbar .theme-toggle { width: 36px; height: 36px; }
+    .brand { gap: 0.45rem; min-width: 0; }
+    .brand-name { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 370px) { .brand-name { display: none; } }

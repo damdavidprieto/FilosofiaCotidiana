@@ -174,6 +174,12 @@ const I18N_UI = {
         eyebrow_paradoxes: "Para pensar",
         eyebrow_journal: "Tu espacio",
         eyebrow_about: "El proyecto",
+        btn_palette: "Paleta de color",
+        palette_title: "Paleta de color",
+        palette_pergamino: "Pergamino",
+        palette_marmol: "Mármol y terracota",
+        palette_tinta: "Tinta y oro",
+        palette_salvia: "Salvia y ciruela",
         footer_quote: "\"La filosofía no es solo para académicos. Es para todos los que se hacen preguntas.\""
     },
     pt: {
@@ -339,6 +345,12 @@ const I18N_UI = {
         eyebrow_paradoxes: "Para pensar",
         eyebrow_journal: "Seu espaço",
         eyebrow_about: "O projeto",
+        btn_palette: "Paleta de cores",
+        palette_title: "Paleta de cores",
+        palette_pergamino: "Pergaminho",
+        palette_marmol: "Mármore e terracota",
+        palette_tinta: "Tinta e ouro",
+        palette_salvia: "Sálvia e ameixa",
         footer_quote: "\"A filosofia não é apenas para acadêmicos. É para todos os que fazem perguntas.\""
     }
 };
