@@ -2,7 +2,77 @@
    FILOSOFÍA COTIDIANA - DISEÑO V2
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400;1,8..60,500&family=Inter:wght@400;500;600;700&display=swap');
+/* ============= TIPOGRAFÍAS (servidas desde la propia web) =============
+   Fraunces, Inter y «Cotidiana Serif» (Source Serif 4 modificada), licencia SIL OFL 1.1
+   (assets/fonts/OFL.txt). Recortadas a lo que usa la web: solo los pesos necesarios y el
+   tamaño óptico fijado (Fraunces 32, Cotidiana Serif 20), lo que reduce el peso a la mitad.
+   Source Serif 4 tiene «Source» como nombre reservado: la versión modificada se renombra.
+   «optional» evita que el texto cambie de forma una vez pintado (sin saltos de maquetación);
+   las principales se precargan en index.html y quedan en caché para las siguientes visitas. */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 500 700;
+    font-display: optional;
+    src: url('../assets/fonts/fraunces-normal-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 500 700;
+    font-display: optional;
+    src: url('../assets/fonts/fraunces-normal-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: optional;
+    src: url('../assets/fonts/inter-normal-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: optional;
+    src: url('../assets/fonts/inter-normal-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Cotidiana Serif';
+    font-style: italic;
+    font-weight: 400 500;
+    font-display: optional;
+    src: url('../assets/fonts/cotidiana-serif-italic-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Cotidiana Serif';
+    font-style: italic;
+    font-weight: 400 500;
+    font-display: optional;
+    src: url('../assets/fonts/cotidiana-serif-italic-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Cotidiana Serif';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: optional;
+    src: url('../assets/fonts/cotidiana-serif-normal-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Cotidiana Serif';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: optional;
+    src: url('../assets/fonts/cotidiana-serif-normal-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 /* ============= COLOR TOKENS ============= */
 :root {
@@ -56,7 +126,6 @@ html, body {
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
-    background-attachment: fixed;
     color: var(--text-primary);
     line-height: 1.6;
     transition: background 0.3s ease;
@@ -145,7 +214,6 @@ body {
 .header {
     text-align: center;
     margin-bottom: 5rem;
-    animation: fadeInDown 0.8s ease;
 }
 
 .header-title {
@@ -169,7 +237,6 @@ body {
     margin-top: 1rem;
     font-size: 0.95rem;
     color: var(--text-tertiary);
-    opacity: 0.85;
 }
 
 /* ============= FEATURED SECTION ============= */
@@ -179,7 +246,6 @@ body {
     background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 4%, transparent) 0%, color-mix(in srgb, var(--accent-secondary) 4%, transparent) 100%);
     border-radius: 16px;
     border: 1px solid var(--border);
-    animation: fadeIn 0.8s ease 0.2s both;
     box-shadow: var(--shadow-md);
 }
 
@@ -241,7 +307,6 @@ body {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1.5rem;
     margin-bottom: 4rem;
-    animation: fadeIn 0.8s ease 0.3s both;
 }
 
 .stat-card {
@@ -318,7 +383,6 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 2rem;
     margin-bottom: 4rem;
-    animation: fadeIn 0.8s ease 0.6s both;
 }
 
 .concept-card {
@@ -488,7 +552,6 @@ body {
 
 .journal-section {
     margin-bottom: 4rem;
-    animation: fadeIn 0.8s ease 0.7s both;
 }
 
 .journal-container {
@@ -577,7 +640,6 @@ body {
 /* ============= ABOUT SECTION ============= */
 .about-section {
     margin-bottom: 4rem;
-    animation: fadeIn 0.8s ease 0.8s both;
 }
 
 .about-content {
@@ -620,7 +682,6 @@ body {
 /* ============= PARADOXES SECTION ============= */
 .paradoxes-section {
     margin-bottom: 4rem;
-    animation: fadeIn 0.8s ease 0.7s both;
 }
 
 .section-subtitle {
@@ -643,7 +704,7 @@ body {
     padding: 0.6rem 1.2rem;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: white;
+    background: var(--surface);
     color: var(--text-secondary);
     font-size: 0.85rem;
     font-weight: 500;
@@ -747,21 +808,12 @@ body {
 
 .footer-copyright {
     font-size: 0.85rem;
-    opacity: 0.7;
+    color: var(--text-tertiary);
 }
 
-/* ============= ANIMATIONS ============= */
-@keyframes fadeInDown {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
+/* ============= ANIMATIONS =============
+   Sin animaciones de entrada en las secciones: retrasaban el pintado del concepto
+   del día (el elemento LCP) hasta 1,6 s sin aportar nada. */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -969,7 +1021,7 @@ body {
 
 [data-theme="dark"] .btn-pagination {
     background: var(--accent-primary);
-    color: var(--text-primary);
+    color: var(--on-accent);
 }
 
 /* ===== Utilidades comunes ===== */
@@ -1014,8 +1066,7 @@ button, input, textarea { font-family: inherit; }
     position: sticky; top: 0; z-index: 900;
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     padding: 0.5rem 1.25rem;
-    background: color-mix(in srgb, var(--bg-primary) 92%, transparent);
-    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--bg-primary) 97%, transparent);
     border-bottom: 1px solid var(--border);
 }
 .site-nav { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
@@ -1177,7 +1228,7 @@ button, input, textarea { font-family: inherit; }
 /* ----- paradojas, bitácora, sobre ----- */
 .paradox-card { background: var(--surface); }
 .about-subtitle { margin-top: 1.5rem; font-family: var(--font-display); }
-.about-credits { margin-top: 1.5rem; opacity: 0.8; font-size: 0.95rem; }
+.about-credits { margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-tertiary); }
 .journal-entry-item .journal-text { white-space: pre-wrap; }
 
 /* ----- volver arriba ----- */
@@ -1197,7 +1248,8 @@ button, input, textarea { font-family: inherit; }
     .lineage-scroll { max-height: 28rem; }
 }
 @media (max-width: 480px) {
-    .card-grid { grid-template-columns: 1fr 1fr; }
+    /* minmax(0, …): una palabra larga («Postestructuralismo») no ensancha la columna */
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card-grid.eras { grid-template-columns: 1fr; }
     .site-nav a { padding: 0.45rem 0.65rem; font-size: 0.82rem; }
     .tab { padding: 0.7rem 0.7rem; font-size: 0.88rem; }
@@ -1251,7 +1303,7 @@ body { font-size: 1rem; }
 .author-list { max-height: none; overflow: visible; display: block; }
 .author-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; }
 .author-list .group-title:first-child { margin-top: 0.5rem; }
-.concept-chip { background: var(--surface); }
+.concept-chip { background: var(--surface); text-align: left; }
 
 /* ----- obras ----- */
 .works { list-style: none; display: grid; gap: 0.4rem; margin: 0.35rem 0 0.5rem; }
@@ -1260,7 +1312,7 @@ body { font-size: 1rem; }
     padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--bg-tertiary);
 }
 .work-year { color: var(--text-tertiary); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-.work-title { font-style: italic; color: var(--text-primary); }
+.work-title { font-style: italic; color: var(--text-primary); overflow-wrap: anywhere; hyphens: auto; }
 .work-link, .ext-links a { color: var(--accent-secondary); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .work-link:hover, .ext-links a:hover { text-decoration: underline; }
 .works-note { margin: 0.25rem 0; }
@@ -1293,7 +1345,8 @@ body { font-size: 1rem; }
 @media (max-width: 768px) {
     .site-nav { display: none; }
     .topbar { justify-content: space-between; }
-    .header { display: none; }
+    /* la cabecera grande no se ve en móvil, pero su h1 sigue disponible para lectores de pantalla */
+    .header { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .container { padding: 1rem 1rem 5.5rem; }
     .featured-section { padding: 1.25rem; margin-bottom: 2rem; }
     .featured-meta { grid-template-columns: 1fr; gap: 0.75rem; }
@@ -1302,7 +1355,7 @@ body { font-size: 1rem; }
         display: grid; grid-template-columns: repeat(4, 1fr);
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
         padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
-        background: color-mix(in srgb, var(--bg-primary) 94%, transparent); backdrop-filter: blur(8px);
+        background: color-mix(in srgb, var(--bg-primary) 97%, transparent);
         border-top: 1px solid var(--border);
     }
     .bottom-nav a {
@@ -1314,7 +1367,7 @@ body { font-size: 1rem; }
     .back-to-top { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
     .filter-selects { grid-template-columns: 1fr 1fr; }
     .filter-select:last-child { grid-column: 1 / -1; }
-    .works li { grid-template-columns: 1fr auto; }
+    .works li { grid-template-columns: minmax(0, 1fr) auto; }
     .work-year { grid-column: 1 / -1; }
     .chip { min-height: 36px; }
     .concept-card { padding: 1.25rem; }
@@ -1355,22 +1408,24 @@ body { font-size: 1rem; }
 
 /* =====================================================================
    V5 · estética editorial
-   Tipografías: Fraunces (títulos), Source Serif 4 (citas y lectura), Inter (interfaz)
+   Tipografías: Fraunces (títulos), Cotidiana Serif · Source Serif 4 modificada (citas y lectura), Inter (interfaz)
    ===================================================================== */
 :root {
     --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-    --font-reading: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --font-reading: 'Cotidiana Serif', 'Iowan Old Style', Georgia, serif;
     --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --radius: 14px;
     --radius-sm: 10px;
 }
 body {
     font-family: var(--font-ui);
+    background: var(--bg-primary);
+}
+body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
         radial-gradient(900px 500px at 8% -8%, color-mix(in srgb, var(--accent-tertiary) 12%, transparent), transparent 65%),
-        radial-gradient(800px 500px at 100% 0%, color-mix(in srgb, var(--accent-secondary) 7%, transparent), transparent 60%),
-        var(--bg-primary);
-    background-attachment: fixed;
+        radial-gradient(800px 500px at 100% 0%, color-mix(in srgb, var(--accent-secondary) 7%, transparent), transparent 60%);
 }
 h1, h2, h3, .section-title, .concept-title, .featured-title { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.01em; }
 
@@ -1473,7 +1528,7 @@ h1, h2, h3, .section-title, .concept-title, .featured-title { font-family: var(-
 .paradox-card h3 { font-family: var(--font-display); font-weight: 600; }
 .paradox-preview { font-family: var(--font-reading); font-size: 1rem; }
 .explore-card, .author-item, .era-group, .context-card { border-radius: var(--radius-sm); }
-.explore-card strong { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+.explore-card strong { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; hyphens: auto; }
 .context-card { border-radius: var(--radius); }
 .context-card h3 { font-weight: 600; }
 .context-card > p { font-family: var(--font-reading); font-size: 1.05rem; }
@@ -1679,3 +1734,209 @@ h1, h2, h3, .section-title, .concept-title, .featured-title { font-family: var(-
     .brand-name { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 370px) { .brand-name { display: none; } }
+
+/* =====================================================================
+   Carga sin saltos: mientras llega el JavaScript solo se pinta la barra, la
+   cabecera y un esqueleto del concepto del día; el resto aparece completo.
+   ===================================================================== */
+.js-pending #featured-section ~ * { display: none; }
+.js-pending .featured-title,
+.js-pending .featured-quote,
+.js-pending .meta-value {
+    color: transparent; border-radius: 6px; border-left-color: transparent;
+    background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-tertiary) 50%, var(--bg-secondary) 75%);
+    background-size: 200% 100%; animation: skeleton 1.4s ease-in-out infinite;
+}
+.js-pending .featured-title { min-height: 2.4em; }
+.js-pending .featured-quote { min-height: 6.2em; }
+.js-pending .featured-actions { visibility: hidden; }
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .js-pending .featured-title, .js-pending .featured-quote, .js-pending .meta-value { animation: none; } }
+.noscript { padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+
+/* =====================================================================
+   V7 · jugar («¿Quién lo dijo?» y test), logros, avisos y progreso
+   ===================================================================== */
+:root { --ok: #2d6a39; --ko: #a5352b; --track: color-mix(in srgb, var(--text-tertiary) 18%, transparent); }
+[data-theme="dark"] { --ok: #8fd19e; --ko: #f2a093; }
+.visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ----- progreso en el explorador y marcas de visitado ----- */
+.explore-progress { max-width: 440px; margin: -0.75rem auto 1.5rem; text-align: center; }
+.explore-progress p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.45rem; }
+.meter { display: block; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); transition: width 0.5s ease; }
+.explore-card.visited strong::after, .author-item.visited strong::after {
+    content: ' ✓'; content: ' ✓' / ''; color: var(--accent-secondary); font-size: 0.85em; font-weight: 800;
+}
+
+/* ----- sección Jugar ----- */
+.play-section { margin-bottom: 5rem; }
+.play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; max-width: 920px; margin: 0 auto; }
+.play-card {
+    display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem 1.4rem;
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--accent-primary);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.play-card + .play-card { border-top-color: var(--accent-secondary); }
+.play-card-icon { font-family: var(--font-reading); font-size: 2.2rem; line-height: 1; color: var(--accent-primary); }
+.play-card + .play-card .play-card-icon { font-size: 1.9rem; }
+.play-card h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; line-height: 1.25; }
+.play-card p { color: var(--text-secondary); }
+.play-card .play-card-stats { font-size: 0.88rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.play-card .btn-primary { margin-top: auto; align-self: flex-start; padding-left: 1.75rem; padding-right: 1.75rem; }
+
+/* ----- diálogos de juego ----- */
+@media (min-width: 769px) { .play-dialog { width: min(640px, calc(100vw - 1.5rem)); } }
+.dialog-body .play-title { font-size: 1.1rem; margin: 0; line-height: 1.3; }
+.play-body .lead { color: var(--text-primary); margin: 0.75rem 0; }
+.play-bar { height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 0.25rem 0 1.25rem; }
+.play-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-primary); transition: width 0.3s ease; }
+.play-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1.25rem 0; }
+.play-stat-row div { text-align: center; padding: 0.8rem 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.play-stat-row strong { display: block; font-family: var(--font-display); font-size: 1.5rem; color: var(--accent-primary); font-variant-numeric: tabular-nums; }
+.play-stat-row span { font-size: 0.78rem; color: var(--text-tertiary); }
+
+/* opciones (juego y test) */
+.dialog-body .quiz-ask { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; color: var(--text-tertiary); }
+.quiz-quote { margin-top: 0.5rem; }
+.quiz-options, .test-options { display: grid; gap: 0.6rem; margin: 1.25rem 0 0.5rem; }
+.quiz-options { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 520px) { .quiz-options { grid-template-columns: 1fr; } }
+.quiz-option, .test-option {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 52px; padding: 0.7rem 0.9rem;
+    text-align: left; font: inherit; font-weight: 500; line-height: 1.35; color: var(--text-primary);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+}
+/* Solo con ratón: en pantallas táctiles el :hover se queda «pegado» tras tocar y la
+   opción que cae en el mismo sitio en la pregunta siguiente parecería elegida */
+@media (hover: hover) {
+    .quiz-option:hover:not(:disabled), .test-option:hover { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 6%, var(--surface)); }
+}
+.quiz-option:active:not(:disabled), .test-option:active { transform: scale(0.99); }
+.key {
+    flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--bg-primary); font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary);
+}
+.opt-name { flex: 1; }
+.quiz-option:disabled { cursor: default; }
+.quiz-option:disabled:not(.is-correct):not(.is-wrong) { opacity: 0.55; }
+.quiz-option.is-correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+.quiz-option.is-wrong { border-color: var(--ko); background: color-mix(in srgb, var(--ko) 10%, var(--surface)); }
+.quiz-option .mark { margin-left: auto; font-size: 1.15rem; font-weight: 800; }
+.is-correct .mark, .is-correct .key { color: var(--ok); border-color: var(--ok); }
+.is-wrong .mark, .is-wrong .key { color: var(--ko); border-color: var(--ko); }
+.quiz-feedback {
+    margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+    border-left: 4px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+    animation: fadeIn 0.2s ease;
+}
+.quiz-feedback.ko { border-left-color: var(--ko); background: color-mix(in srgb, var(--ko) 7%, var(--surface)); }
+.dialog-body .quiz-feedback p { margin: 0.15rem 0; }
+.quiz-feedback.ok strong { color: var(--ok); }
+.quiz-feedback.ko strong { color: var(--ko); }
+.quiz-keys { margin-top: 1rem; }
+@media (hover: none) and (pointer: coarse) { .quiz-keys, .key { display: none; } }
+.quiz-summary { text-align: center; margin: 1rem 0 0.5rem; }
+.dialog-body .big-score { font-family: var(--font-display); font-size: 4rem; line-height: 1; font-weight: 600; color: var(--accent-primary); font-variant-numeric: tabular-nums; }
+.big-score span { font-size: 1.6rem; color: var(--text-tertiary); }
+
+/* test */
+.dialog-body .test-question { font-family: var(--font-display); font-size: clamp(1.3rem, 3.5vw, 1.6rem); line-height: 1.3; font-weight: 600; color: var(--text-primary); margin: 0.5rem 0 0.25rem; }
+.test-option { min-height: 56px; }
+.test-option.selected { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, var(--surface)); }
+.test-option.selected .key { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--on-accent); }
+.test-nav { margin-top: 0.75rem; }
+.dialog-body .test-last { padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.test-result {
+    text-align: center; padding: 1.5rem 1.1rem 1.25rem; margin: 0.5rem 0 1rem; border: 1px solid var(--border);
+    border-radius: var(--radius); background: color-mix(in srgb, var(--accent-primary) 7%, var(--surface));
+}
+.dialog-body .eyebrow-small { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.72rem; font-weight: 700; color: var(--accent-primary); }
+.dialog-body .result-school { font-family: var(--font-display); font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.1; font-weight: 600; color: var(--text-primary); margin: 0.35rem 0 0.2rem; }
+.test-result .lead { max-width: 52ch; margin: 0.9rem auto 0; }
+.affinity { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr 3rem; align-items: center; gap: 0.75rem; margin: 0.5rem 0; font-size: 0.92rem; }
+.affinity-bar { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.affinity-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-secondary); }
+.affinity:first-of-type .affinity-bar span { background: var(--accent-primary); }
+.affinity:first-of-type .affinity-name { font-weight: 700; }
+.affinity-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
+.share-status { margin-top: 0.5rem; }
+.dialog-body .test-disclaimer { margin-top: 1.25rem; font-size: 0.8rem; }
+
+/* ----- logros ----- */
+.achievements { margin-top: 1.25rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.ach-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.ach-head h4 { font-family: var(--font-display); font-size: 1.05rem; }
+.ach-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; }
+.ach { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-primary); }
+.ach.unlocked { border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border)); background: color-mix(in srgb, var(--accent-primary) 7%, var(--surface)); }
+.ach-icon { flex-shrink: 0; width: 2rem; font-size: 1.6rem; line-height: 1.1; text-align: center; }
+.ach.locked .ach-icon { filter: grayscale(1); opacity: 0.45; }
+.ach-info { display: flex; flex-direction: column; gap: 0.1rem; flex: 1; min-width: 0; }
+.ach-info strong { font-size: 0.92rem; color: var(--text-primary); }
+.ach-desc { font-size: 0.8rem; color: var(--text-tertiary); }
+.ach-meter { display: block; height: 4px; margin-top: 0.4rem; border-radius: 999px; background: var(--track); overflow: hidden; }
+.ach-meter span { display: block; height: 100%; border-radius: inherit; background: var(--accent-secondary); }
+.ach-progress { font-size: 0.74rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.ach-more { margin-top: 0.75rem; min-height: 36px; padding: 0; }
+
+/* ----- avisos (toast) ----- */
+.toast {
+    position: fixed; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 2000;
+    width: max-content; max-width: calc(100vw - 2rem); pointer-events: none;
+    opacity: 0; transform: translate(-50%, 1rem); transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.toast-card {
+    display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1.15rem; border-radius: var(--radius);
+    background: var(--text-primary); color: var(--bg-primary); box-shadow: var(--shadow-lg);
+}
+.toast-icon { font-size: 1.6rem; line-height: 1; }
+.toast-text { display: flex; flex-direction: column; font-size: 0.92rem; line-height: 1.35; }
+.toast-text strong { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.85; }
+@media (max-width: 768px) {
+    .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+    .bottom-nav { grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav a { font-size: 0.68rem; }
+    .play-section { margin-bottom: 3.5rem; }
+    .play-card { padding: 1.3rem 1.2rem 1.2rem; }
+    .affinity { grid-template-columns: 1fr 3rem; gap: 0.2rem 0.75rem; }
+    .affinity-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast, .meter span, .play-bar span { transition: none; }
+    .quiz-feedback { animation: none; }
+}
+
+/* ----- reportar errores ----- */
+.dialog-body .report-line { margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid var(--border-light); font-size: 0.85rem; }
+.report-link { color: var(--accent-secondary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ----- accesibilidad: saltar al contenido ----- */
+.skip-link {
+    position: absolute; left: 0.75rem; top: -4rem; z-index: 3000; padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+    background: var(--accent-primary); color: var(--on-accent); font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; }
+main:focus { outline: none; }
+.js-pending .footer { display: none; }
+
+/* ----- rendimiento: primer pintado más rápido -----
+   Durante la carga (clase cv-defer, la quita app.js en cuanto el navegador queda libre o
+   al primer toque/tecla) las secciones lejanas no se maquetan ni pintan. Se retira pronto
+   porque con tamaños estimados los saltos a #secciones no caerían en su sitio. */
+.cv-defer .play-section, .cv-defer .paradoxes-section, .cv-defer .journal-section,
+.cv-defer .about-section, .cv-defer .footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+}
+/* Pantallas muy estrechas: los botones de cada obra pasan bajo el título */
+@media (max-width: 400px) {
+    .works li { grid-template-columns: minmax(0, 1fr); }
+    .work-actions { justify-self: start; flex-wrap: wrap; }
+}

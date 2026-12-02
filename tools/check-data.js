@@ -16,7 +16,7 @@ vm.runInContext("const I18n = { lang: 'es', SOURCE_LANG: 'es' };", ctx);
 const conceptFiles = fs.readdirSync(path.join(root, 'js/data/concepts'))
     .filter(f => f !== '_helper.js').sort().map(f => 'js/data/concepts/' + f);
 ['js/data/taxonomy.js', 'js/data/philosophers.js', 'js/data/works.js', 'js/data/concepts/_helper.js',
- ...conceptFiles, 'js/data/paradoxes.js', 'js/core/atlas.js'].forEach(load);
+ ...conceptFiles, 'js/data/paradoxes.js', 'js/core/atlas.js', 'js/data/school-test.js', 'js/i18n/ui.js'].forEach(load);
 
 const get = expr => vm.runInContext(expr, ctx);
 const PH = get('PHILOSOPHERS'), SC = get('SCHOOLS'), CO = get('CONCEPTS'), PA = get('PARADOXES');
@@ -123,6 +123,72 @@ texts.forEach(([where, es, pt]) => {
     }
 });
 
+// ---- test de corrientes (js/data/school-test.js)
+const TEST = get('SCHOOL_TEST');
+const profileIds = Object.keys(TEST.profiles);
+TEST.questions.forEach((q, i) => {
+    const tag = `test: pregunta ${i + 1}`;
+    ['es', 'pt'].forEach(l => nonEmpty(q.text[l]) || err(`${tag}: falta texto ${l}`));
+    if (q.options.length !== 4) err(`${tag}: debe tener 4 opciones (tiene ${q.options.length})`);
+    q.options.forEach((o, j) => {
+        ['es', 'pt'].forEach(l => nonEmpty(o.text[l]) || err(`${tag}, opción ${j + 1}: falta texto ${l}`));
+        const entries = Object.entries(o.points);
+        if (!entries.length) err(`${tag}, opción ${j + 1}: no suma a ninguna corriente`);
+        entries.forEach(([school, pts]) => {
+            if (!TEST.profiles[school]) err(`${tag}, opción ${j + 1}: corriente sin perfil «${school}»`);
+            if (![1, 2].includes(pts)) err(`${tag}, opción ${j + 1}: puntos inválidos (${pts})`);
+        });
+    });
+});
+const testMax = Object.fromEntries(profileIds.map(s => [s,
+    TEST.questions.reduce((sum, q) => sum + Math.max(0, ...q.options.map(o => o.points[s] || 0)), 0)]));
+profileIds.forEach(s => {
+    const prof = TEST.profiles[s];
+    scIds.has(s) || err(`test: perfil de corriente inexistente «${s}»`);
+    ['es', 'pt'].forEach(l => nonEmpty(prof.text[l]) || err(`test: perfil ${s} sin texto ${l}`));
+    if (!prof.concepts.length) err(`test: perfil ${s} sin conceptos para empezar`);
+    prof.concepts.forEach(id => {
+        const c = CO.find(x => x.id === id);
+        if (!c) return err(`test: perfil ${s}, concepto inexistente «${id}»`);
+        if (c.school !== s && !phById.get(c.author).schools.includes(s)) warn(`test: perfil ${s}, el concepto «${id}» no es de esa corriente`);
+    });
+    if (testMax[s] < 6) err(`test: ${s} apenas aparece (máximo ${testMax[s]} puntos)`);
+    // Alcanzable: eligiendo siempre lo más afín, esa corriente queda la primera
+    const answers = TEST.questions.map(q => q.options.reduce((b, o, i) => ((o.points[s] || 0) > (q.options[b].points[s] || 0) ? i : b), 0));
+    const raw = Object.fromEntries(profileIds.map(x => [x, 0]));
+    answers.forEach((a, qi) => Object.entries(TEST.questions[qi].options[a].points).forEach(([x, p]) => { raw[x] += p; }));
+    const ranking = profileIds.map(x => [x, raw[x] / testMax[x]]).sort((a, b) => b[1] - a[1]);
+    if (ranking[0][0] !== s && ranking[0][1] !== raw[s] / testMax[s]) err(`test: ${s} no puede salir como resultado`);
+});
+const maxes = Object.values(testMax);
+if (Math.max(...maxes) / Math.min(...maxes) > 1.5) err(`test: desequilibrio entre corrientes (máximos ${Math.min(...maxes)}–${Math.max(...maxes)})`);
+
+// ---- juego «¿Quién lo dijo?»: citas que no nombran a su autor
+const namedIn = (p, text) => p.name.es.replace(/\s*\([^)]*\)/g, '').toLowerCase().split(/\s+/).some(w => w.length > 3 && text.includes(w));
+const quizPool = CO.filter(c => c.type === 'q' && !namedIn(phById.get(c.author), (c.es.quote + ' ' + c.pt.quote).toLowerCase()));
+if (quizPool.length < 40) err(`juego: solo ${quizPool.length} citas utilizables`);
+if (new Set(quizPool.map(c => c.author)).size < 10) err('juego: muy pocos autores distintos');
+
+// ---- textos de interfaz: mismos en es y pt, y todo lo que se usa existe
+const UI = get('I18N_UI');
+const esKeys = Object.keys(UI.es), ptKeys = Object.keys(UI.pt);
+esKeys.filter(k => !(k in UI.pt)).forEach(k => err(`ui.js: falta «${k}» en pt`));
+ptKeys.filter(k => !(k in UI.es)).forEach(k => err(`ui.js: «${k}» solo está en pt`));
+['es', 'pt'].forEach(l => Object.entries(UI[l]).forEach(([k, v]) => nonEmpty(v) || err(`ui.js: «${k}» vacío en ${l}`)));
+const used = new Set();
+const sources = [path.join(root, 'index.html'), ...['js', 'js/core', 'js/features'].flatMap(d =>
+    fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js')).map(f => path.join(root, d, f)))];
+sources.forEach(f => {
+    // sin comentarios; solo claves literales completas (no las compuestas: 'ach_' + id)
+    const code = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(/\bt\(\s*'([a-z0-9_]+)'\s*[,)]/g)) used.add(m[1]);
+    for (const m of code.matchAll(/data-i18n(?:-placeholder|-title)?="([a-z0-9_]+)"/g)) used.add(m[1]);
+});
+[...used].filter(k => !(k in UI.es)).forEach(k => err(`texto usado y no definido en ui.js: «${k}»`));
+// Claves que se componen en tiempo de ejecución (logros)
+['first_step', 'reader_10', 'reader_50', 'all_eras', 'schools_10', 'paradoxes_10', 'lineage', 'streak_7', 'journal_5',
+ 'books_3', 'quiz_10', 'quiz_master', 'test_done'].forEach(id => ['ach_' + id, 'ach_' + id + '_desc'].forEach(k => k in UI.es || err(`ui.js: falta «${k}»`)));
+
 // ---- informe
 const era = id => PH.filter(p => p.era === id).length;
 console.log(`Conceptos: ${CO.length}  (citas textuales: ${CO.filter(c => c.type === 'q').length}, ideas resumidas: ${CO.filter(c => c.type === 'i').length}, con nota de atribución: ${CO.filter(c => c.note).length})`);
@@ -133,6 +199,8 @@ console.log(`Autores solo de enlace (sin conceptos): ${noConcepts.length} → ${
 const edges = PH.reduce((n, p) => n + p.teachers.length, 0), infl = PH.reduce((n, p) => n + p.influences.length, 0);
 console.log(`Obras listadas: ${Object.values(WO).reduce((n, w) => n + w.works.length, 0)} (autores sin escritos conservados: ${Object.values(WO).filter(w => w.status === 'none').length})`);
 console.log(`Relaciones: ${edges} de maestro directo, ${infl} de influencia`);
+console.log(`Test: ${TEST.questions.length} preguntas, ${profileIds.length} perfiles, máximos por corriente ${Math.min(...maxes)}–${Math.max(...maxes)}`);
+console.log(`Juego: ${quizPool.length} citas de ${new Set(quizPool.map(c => c.author)).size} autores · Textos de interfaz: ${esKeys.length} (es = pt), ${used.size} usados`);
 warnings.forEach(w => console.log('  aviso: ' + w));
 errors.forEach(e => console.log('  ERROR: ' + e));
 console.log(errors.length ? `\n${errors.length} error(es)` : '\nDatos válidos');

@@ -13,20 +13,41 @@
     <meta property="og:image" content="assets/preview.png">
 
     <title>Filosofía Cotidiana - Conceptos, autores y linajes</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#f7f4ee">
+    <!-- Antes del primer pintado: tema, paleta e idioma guardados (evita el destello)
+         y marca de «cargando» para que nada salte mientras llega el JavaScript. -->
+    <script>
+        (function (d) {
+            var h = d.documentElement, ls;
+            h.className += ' js-pending cv-defer';
+            try { ls = window.localStorage; } catch (e) { return; }
+            try {
+                var theme = ls.getItem('philosophy-theme'), palette = ls.getItem('philosophy-palette'), lang = ls.getItem('philosophy-language');
+                if (theme === 'dark' || theme === 'light') h.setAttribute('data-theme', theme);
+                if (/^(pergamino|marmol|tinta|salvia)$/.test(palette || '')) h.setAttribute('data-palette', palette);
+                if (lang === 'pt') h.lang = 'pt';
+            } catch (e) { /* almacenamiento bloqueado: valores por defecto */ }
+            // Salvaguarda: si algo fallara al iniciar, mostrar la página igualmente
+            window.addEventListener('load', function () { h.classList.remove('js-pending'); });
+        })(document);
+    </script>
+    <link rel="preload" href="assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/cotidiana-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#contenido" data-i18n="skip_content">Saltar al contenido</a>
     <!-- BARRA SUPERIOR -->
-    <div class="topbar">
+    <header class="topbar">
         <a class="brand" href="#" data-action="scroll-top" aria-label="Filosofía Cotidiana"><span class="brand-mark" aria-hidden="true">φ</span><span class="brand-name" data-i18n="brand">Filosofía Cotidiana</span></a>
         <nav class="site-nav" aria-label="Secciones">
             <a href="#explorar" data-i18n="nav_explore">Explorar</a>
             <a href="#conceptos" data-i18n="nav_concepts">Conceptos</a>
+            <a href="#jugar" data-i18n="nav_play">Jugar</a>
             <a href="#paradojas" data-i18n="nav_paradoxes">Paradojas</a>
             <a href="#bitacora" data-i18n="nav_journal">Bitácora</a>
             <a href="#sobre" data-i18n="nav_about">Sobre el proyecto</a>
@@ -53,9 +74,10 @@
                 <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
             </button>
         </div>
-    </div>
+    </header>
 
     <div class="container">
+      <main id="contenido" tabindex="-1">
         <!-- CABECERA -->
         <header class="header">
             <p class="header-mark" aria-hidden="true">φ</p>
@@ -65,6 +87,7 @@
         </header>
 
         <!-- CONCEPTO DEL DÍA -->
+        <noscript><p class="noscript">Esta web necesita JavaScript para mostrar los conceptos. · Este site precisa de JavaScript.</p></noscript>
         <section class="featured-section" id="featured-section">
             <div class="featured-label" id="featured-label">Concepto del día</div>
             <h2 class="featured-title" id="featured-title">…</h2>
@@ -97,6 +120,10 @@
             <h2 class="section-title" data-i18n="section_explore">El mapa del pensamiento</h2>
             <p class="section-subtitle" data-i18n="explore_subtitle">Entra por la corriente, la época o el autor, o recorre quién fue maestro de quién.</p>
             <p class="explore-counts" id="explore-counts"></p>
+            <div class="explore-progress" id="explore-progress" hidden>
+                <p id="explore-progress-text"></p>
+                <span class="meter" aria-hidden="true"><span id="explore-progress-bar"></span></span>
+            </div>
             <div class="tabs" role="tablist">
                 <button class="tab active" role="tab" data-action="explore-tab" data-tab="schools" aria-selected="true" data-i18n="tab_schools">Corrientes</button>
                 <button class="tab" role="tab" data-action="explore-tab" data-tab="eras" aria-selected="false" data-i18n="tab_eras">Épocas</button>
@@ -109,7 +136,7 @@
         </section>
 
         <!-- CONCEPTOS -->
-        <main class="main-content" id="conceptos" data-view="concepts">
+        <section class="main-content" id="conceptos" data-view="concepts">
             <p class="eyebrow" data-i18n="eyebrow_concepts"></p>
             <h2 class="section-title" data-i18n="section_concepts">Conceptos</h2>
 
@@ -131,7 +158,30 @@
                 <span class="page-indicator" data-role="indicator"></span>
                 <button class="btn-pagination" data-pager="next" data-i18n="btn_next">Siguiente →</button>
             </div>
-        </main>
+        </section>
+
+        <!-- JUGAR: «¿Quién lo dijo?» y test de corrientes -->
+        <section class="play-section" id="jugar">
+            <p class="eyebrow" data-i18n="eyebrow_play">Pon a prueba</p>
+            <h2 class="section-title" data-i18n="section_play">Juega y descubre</h2>
+            <p class="section-subtitle" data-i18n="play_subtitle">Repasa lo que has leído y descubre qué corriente encaja contigo.</p>
+            <div class="play-grid">
+                <article class="play-card">
+                    <p class="play-card-icon" aria-hidden="true">❝</p>
+                    <h3 data-i18n="quiz_title">¿Quién lo dijo?</h3>
+                    <p data-i18n="quiz_card_text">Adivina el autor de cada cita.</p>
+                    <p class="play-card-stats" id="quiz-card-stats"></p>
+                    <button class="btn-primary" data-action="open-quiz" data-i18n="quiz_play">Jugar</button>
+                </article>
+                <article class="play-card">
+                    <p class="play-card-icon" aria-hidden="true">🧭</p>
+                    <h3 data-i18n="test_title">¿Qué corriente va contigo?</h3>
+                    <p data-i18n="test_card_text">Doce preguntas sobre tu forma de vivir.</p>
+                    <p class="play-card-stats" id="test-card-stats"></p>
+                    <button class="btn-primary" data-action="open-test" id="test-card-btn">Hacer el test</button>
+                </article>
+            </div>
+        </section>
 
         <!-- PARADOJAS -->
         <section class="paradoxes-section" id="paradojas" data-view="paradoxes">
@@ -178,6 +228,11 @@
                         <div class="stat-card"><div class="stat-value" id="reflections-count">0</div><div class="stat-label" data-i18n="stat_reflections">Reflexiones</div></div>
                         <div class="stat-card"><div class="stat-value" id="read-count">0</div><div class="stat-label" data-i18n="stat_read">Obras leídas</div></div>
                     </div>
+                    <div class="achievements" id="logros">
+                        <div class="ach-head"><h4 data-i18n="ach_title">Logros</h4><span class="muted" id="ach-count"></span></div>
+                        <ul class="ach-grid" id="ach-grid"></ul>
+                        <button class="link-btn ach-more" id="ach-more" data-action="toggle-achievements" aria-expanded="false" aria-controls="ach-grid"></button>
+                    </div>
                     <div class="reminder">
                         <h4 data-i18n="reminder_title">Recordatorio diario</h4>
                         <p class="muted" data-i18n="reminder_text">Añade a tu calendario un aviso diario para leer el concepto del día.</p>
@@ -220,6 +275,7 @@
                 </p>
             </div>
         </section>
+      </main>
 
         <!-- PIE -->
         <footer class="footer">
@@ -231,18 +287,24 @@
     <!-- DIÁLOGOS DE DETALLE -->
     <dialog class="detail-dialog" id="concept-dialog" aria-labelledby="concept-dialog-title"></dialog>
     <dialog class="detail-dialog" id="paradox-dialog" aria-labelledby="paradox-dialog-title"></dialog>
+    <dialog class="detail-dialog play-dialog" id="quiz-dialog" aria-labelledby="quiz-title"></dialog>
+    <dialog class="detail-dialog play-dialog" id="test-dialog" aria-labelledby="test-title"></dialog>
+
+    <!-- Avisos breves (logros). Región aria-live siempre presente, vacía si no hay aviso -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- NAVEGACIÓN INFERIOR (móvil) -->
     <nav class="bottom-nav" aria-label="Secciones">
         <a href="#explorar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="nav_explore">Explorar</span></a>
         <a href="#conceptos"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><span data-i18n="nav_concepts">Conceptos</span></a>
+        <a href="#jugar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span data-i18n="nav_play">Jugar</span></a>
         <a href="#paradojas"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg></span><span data-i18n="nav_paradoxes">Paradojas</span></a>
         <a href="#bitacora"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span data-i18n="nav_journal">Bitácora</span></a>
     </nav>
 
     <button class="back-to-top" data-action="scroll-top" data-i18n-title="btn_top" aria-label="Volver arriba">↑</button>
 
-    <!-- Scripts (orden: core → datos → atlas → features → app) -->
+    <!-- Scripts (orden: core → datos → atlas → features → app). Al final del body: no bloquean el pintado -->
     <script src="js/core/utils.js"></script>
     <script src="js/i18n/ui.js"></script>
     <script src="js/core/i18n.js"></script>
@@ -263,9 +325,14 @@
     <script src="js/features/favorites.js"></script>
     <script src="js/features/journal.js"></script>
     <script src="js/features/reading-list.js"></script>
+    <script src="js/data/school-test.js"></script>
+    <script src="js/core/overlay.js"></script>
+    <script src="js/features/progress.js"></script>
     <script src="js/features/lineage.js"></script>
     <script src="js/features/explorer.js"></script>
     <script src="js/features/dialogs.js"></script>
+    <script src="js/features/quiz.js"></script>
+    <script src="js/features/school-test.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

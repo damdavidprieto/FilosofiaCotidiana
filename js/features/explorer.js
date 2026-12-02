@@ -22,7 +22,7 @@ const Explorer = (() => {
         lineageView: window.innerWidth <= 768 ? 'tree' : 'map'
     };
     let root, panel, context, hint, chipsEl, selectsEl, lineage;
-    let onChange, openParadox, openConcept, onReading;
+    let onChange, openParadox, openConcept, onReading, onFocus;
 
     const ROUTES = { school: 'corriente', era: 'epoca', author: 'autor' };
     const ROUTE_TYPES = { corriente: 'school', epoca: 'era', autor: 'author', linaje: 'author' };
@@ -30,6 +30,7 @@ const Explorer = (() => {
     const PUBLIC_DOMAIN_DEATH_YEAR = 1955;   // 70 años tras la muerte, aprox.
 
     const pickName = p => I18n.pick(p.name);
+    const visited = (kind, id) => (typeof Progress !== 'undefined' ? Progress.has(kind, id) : false);
     const chrono = (a, b) => a.born - b.born;
     const countLabel = n => (n === 1 ? t('n_concepts_one') : t('n_concepts', { n }));
     const plain = s => s.replace(/\s*\([^)]*\)/g, '').replace(/[«»"]/g, '').trim();
@@ -52,7 +53,7 @@ const Explorer = (() => {
     function schoolsPanel() {
         return LANES.map(lane => {
             const cards = SCHOOLS.filter(s => s.lane === lane.id).map(s => `
-                <button class="explore-card${state.filters.school === s.id ? ' active' : ''}" data-pick="school" data-id="${s.id}">
+                <button class="explore-card${state.filters.school === s.id ? ' active' : ''}${visited('school', s.id) ? ' visited' : ''}" data-pick="school" data-id="${s.id}">
                     <strong>${esc(I18n.pick(s.name))}</strong>
                     <span class="muted">${esc(I18n.pick(s.period))}</span>
                     <span class="badge">${esc(countLabel(Atlas.conceptCount.school(s.id)))}</span>
@@ -79,7 +80,7 @@ const Explorer = (() => {
             if (!list.length) return '';
             const items = list.map(p => {
                 const n = Atlas.conceptCount.author(p.id);
-                return `<button class="author-item${state.filters.author === p.id ? ' active' : ''}" data-pick="author" data-id="${p.id}">
+                return `<button class="author-item${state.filters.author === p.id ? ' active' : ''}${visited('author', p.id) ? ' visited' : ''}" data-pick="author" data-id="${p.id}">
                     <strong>${esc(pickName(p))}</strong>
                     <span class="muted">${esc(Atlas.dates(p))}</span>
                     ${n ? `<span class="badge">${n}</span>` : ''}</button>`;
@@ -276,10 +277,13 @@ const Explorer = (() => {
         return `#/${base}/${state.focus.id}`;
     }
 
+    /** Tras cerrar una capa, espera a que el navegador termine de volver atrás. */
     function pushRoute() {
-        const hash = routeHash();
-        if (hash === location.hash || (!hash && !location.hash.startsWith('#/'))) return;
-        history.pushState(null, '', hash || location.pathname + location.search);
+        Overlay.whenSettled(() => {
+            const hash = routeHash();
+            if (hash === location.hash || (!hash && !location.hash.startsWith('#/'))) return;
+            history.pushState(null, '', hash || location.pathname + location.search);
+        });
     }
 
     function parseRoute() {
@@ -291,8 +295,19 @@ const Explorer = (() => {
     }
 
     /** Aplica la URL actual (carga inicial o botón «atrás»). Devuelve true si había ruta. */
+    /** ¿La URL describe exactamente el estado actual? (p. ej. al volver de una capa) */
+    function routeMatchesState(route) {
+        const f = state.filters;
+        if (!route) return !f.school && !f.era && !f.author;
+        const expectedTab = route.lineage ? 'lineage' : null;
+        return f[route.type] === route.id && state.focus?.type === route.type && state.focus?.id === route.id
+            && (!expectedTab || state.tab === expectedTab);
+    }
+
     function applyRoute() {
+        if (Overlay.matches(location.hash)) return false;   // capas (#/concepto/…): no tocan los filtros
         const route = parseRoute();
+        if ((route || !location.hash) && routeMatchesState(route)) return Boolean(route);
         if (route) {
             state.tab = route.lineage ? 'lineage' : { school: 'schools', era: 'eras', author: 'authors' }[route.type];
             setFilter(route.type, route.id, true);
@@ -330,6 +345,7 @@ const Explorer = (() => {
 
     function select(type, id, force = false, { reveal = true } = {}) {
         setFilter(type, id, force);
+        if (state.focus) onFocus?.(state.focus.type, state.focus.id, state.tab === 'lineage');
         refresh();
         pushRoute();
         onChange?.();
@@ -351,7 +367,7 @@ const Explorer = (() => {
 
     return {
         init(options) {
-            ({ onChange, openParadox, openConcept, onReading } = options);
+            ({ onChange, openParadox, openConcept, onReading, onFocus } = options);
             root = document.querySelector('[data-view="explore"]');
             if (!root) return;
             panel = root.querySelector('[data-role="panel"]');

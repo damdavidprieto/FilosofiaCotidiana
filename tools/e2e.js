@@ -233,6 +233,174 @@ const ok = (name, cond, extra = '') => {
     });
     ok('móvil: deslizar a la izquierda pasa al siguiente', (await mob.textContent('#concept-dialog .nav-pos')) !== before, before + ' → ' + await mob.textContent('#concept-dialog .nav-pos'));
 
+    // ===== capas con URL propia: «atrás», enlaces directos, reportar errores =====
+    const nav = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    nav.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await nav.goto(URL);
+    const nText = sel => nav.textContent(sel);
+    const isOpen = id => nav.locator('#' + id).evaluate(d => d.open);
+    const hash = () => nav.evaluate(() => location.hash);
+    await nav.click('[data-view=concepts] [data-pager=next]');
+    const page2 = await nText('[data-view=concepts] [data-role=indicator]');
+    await nav.click('[data-view=concepts] .concept-card:first-child [data-action=detail]');
+    const openedId = await nav.getAttribute('[data-view=concepts] .concept-card:first-child', 'data-key');
+    ok('el detalle tiene URL propia', (await hash()) === `#/concepto/${openedId}`);
+    const report = await nav.getAttribute('#concept-dialog .report-link', 'href');
+    ok('enlace «¿Ves un error?» abre una incidencia rellenada', report.startsWith('https://github.com/damdavidprieto/FilosofiaCotidiana/issues/new?title=')
+        && decodeURIComponent(report).includes(openedId) && decodeURIComponent(report).includes('Fuente'));
+    await nav.click('#concept-dialog [data-step="1"]');
+    ok('pasar al siguiente actualiza la URL sin apilar historial', (await hash()) !== `#/concepto/${openedId}` && (await hash()).startsWith('#/concepto/'));
+    await nav.goBack();
+    ok('«atrás» cierra el detalle', !(await isOpen('concept-dialog')) && (await hash()) === '');
+    ok('«atrás» conserva la página de conceptos', (await nText('[data-view=concepts] [data-role=indicator]')) === page2, page2);
+    await nav.goForward();
+    ok('«adelante» vuelve a abrir el detalle', await isOpen('concept-dialog'));
+    await nav.click('#concept-dialog .dialog-x');
+    await nav.waitForTimeout(150);
+    ok('cerrar con ✕ deshace la entrada del historial', !(await isOpen('concept-dialog')) && (await hash()) === '');
+    await nav.click('[data-view=concepts] .concept-card:first-child [data-action=detail]');
+    await nav.click('#concept-dialog [data-author]');
+    await nav.waitForTimeout(150);
+    ok('ir al autor desde el detalle deja su URL (no la del detalle)', (await hash()).startsWith('#/autor/') && !(await isOpen('concept-dialog')));
+    await nav.goto(URL.replace(/#.*$/, '') + '#/concepto/dicotomia-del-control');
+    await nav.reload();
+    ok('enlace directo a un concepto lo abre', (await isOpen('concept-dialog')) && (await nText('#concept-dialog h2')).includes('ontrol'));
+    await nav.keyboard.press('Escape');
+    await nav.waitForTimeout(100);
+    ok('cerrar un enlace directo limpia la URL', (await hash()) === '');
+    await nav.goto(URL.replace(/#.*$/, '') + '#/concepto/no-existe');
+    await nav.reload();
+    ok('enlace roto: no abre nada y limpia la URL', !(await isOpen('concept-dialog')) && (await hash()) === '');
+
+    // ===== «¿Quién lo dijo?» =====
+    const pool = await nav.evaluate(() => {
+        const bad = [];
+        for (const c of Quiz._debug.pool) {
+            for (let i = 0; i < 15; i++) {
+                const o = Quiz._debug.optionsFor(c);
+                const ids = new Set(o.map(p => p.id));
+                if (o.length !== 4 || ids.size !== 4 || !ids.has(c.author)) bad.push(c.id);
+            }
+        }
+        return { size: Quiz._debug.pool.length, bad: [...new Set(bad)], onlyQuotes: Quiz._debug.pool.every(c => c.type === 'q') };
+    });
+    ok('juego: solo citas textuales y 4 opciones distintas con la correcta', pool.size >= 50 && pool.onlyQuotes && !pool.bad.length, `${pool.size} citas ${pool.bad.join(',')}`);
+    await nav.click('[data-action=open-quiz]');
+    ok('juego: se abre con URL #/jugar', (await isOpen('quiz-dialog')) && (await hash()) === '#/jugar');
+    await nav.click('[data-quiz=start]');
+    const authorOfQuote = () => nav.evaluate(() => {
+        const q = document.querySelector('.quiz-quote').textContent;
+        return Quiz._debug.pool.find(c => Atlas.text(c).quote === q);
+    });
+    let current = await authorOfQuote();
+    await nav.click(`.quiz-option[data-answer="${current.author}"]`);
+    ok('juego: acierto marcado como correcto', (await nText('.quiz-feedback')).includes('Correcto') && (await nav.locator('.quiz-option.is-correct').count()) === 1);
+    let boxes = await nav.evaluate(() => JSON.parse(localStorage.getItem("philosophy-quiz")).cards);
+    ok('repetición espaciada: acierto → caja 2, vuelve mañana', boxes[current.id].box === 2 && boxes[current.id].due === await nav.evaluate(() => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000)) + 1);
+    await nav.keyboard.press('Enter');
+    current = await authorOfQuote();
+    const wrongKey = await nav.evaluate(id => String([...document.querySelectorAll('.quiz-option')].findIndex(b => b.dataset.answer !== id) + 1), current.author);
+    await nav.keyboard.press(wrongKey);
+    ok('juego: tecla 1–4 responde; fallo muestra el autor correcto', (await nText('.quiz-feedback')).includes('No:') && (await nav.locator('.quiz-option.is-wrong').count()) === 1);
+    boxes = await nav.evaluate(() => JSON.parse(localStorage.getItem("philosophy-quiz")).cards);
+    ok('repetición espaciada: fallo → caja 1, vuelve hoy', boxes[current.id].box === 1);
+    for (let i = 2; i < 10; i++) {
+        await nav.click('[data-quiz=next]');
+        current = await authorOfQuote();
+        await nav.click(`.quiz-option[data-answer="${current.author}"]`);
+    }
+    await nav.click('[data-quiz=next]');
+    ok('juego: resumen de la ronda 9/10', (await nText('.big-score')).replace(/\s/g, '') === '9/10');
+    ok('juego: para repasar, la cita fallada', (await nav.locator('#quiz-dialog .concept-chip').count()) === 1);
+    await nav.click('#quiz-dialog .concept-chip');
+    ok('juego: la cita fallada abre su detalle (cambia de capa)', (await isOpen('concept-dialog')) && !(await isOpen('quiz-dialog')) && (await hash()).startsWith('#/concepto/'));
+    await nav.keyboard.press('Escape');
+    await nav.waitForTimeout(150);
+    ok('juego: al cerrar, la URL vuelve a la página', (await hash()) === '');
+    ok('juego: la tarjeta muestra aciertos y repasos pendientes', /9 aciertos/.test(await nText('#quiz-card-stats')) && /1 para repasar hoy/.test(await nText('#quiz-card-stats')), await nText('#quiz-card-stats'));
+
+    // ===== test de corrientes =====
+    await nav.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await nav.click('[data-action=open-test]');
+    await nav.click('[data-test=start]');
+    ok('test: URL #/test y 12 preguntas', (await hash()) === '#/test' && (await nText('#test-dialog .nav-pos')).includes('12'));
+    await nav.click('#test-dialog .test-option >> nth=2');
+    await nav.click('#test-dialog [data-test=back]');
+    ok('test: «anterior» conserva la respuesta', (await nav.locator('#test-dialog .test-option.selected').count()) === 1 && (await nText('#test-dialog .nav-pos')).startsWith('1 '));
+    for (let i = 0; i < 12; i++) await nav.keyboard.press('a');
+    const top = await nav.evaluate(() => JSON.parse(localStorage.getItem('philosophy-test')).top);
+    ok('test: resultado con corriente principal y 3 afinidades', (await nav.locator('#test-dialog .affinity').count()) === 3 && (await nText('.result-school')).length > 3);
+    ok('test: el resultado tiene URL compartible', (await hash()) === `#/test/${top}`);
+    ok('test: conceptos para empezar', (await nav.locator('#test-dialog .concept-chip').count()) >= 1);
+    await nav.click('[data-test=share]');
+    await nav.waitForTimeout(100);
+    ok('test: compartir copia el enlace', (await nav.evaluate(() => navigator.clipboard.readText())).includes(`#/test/${top}`) && (await nText('.share-status')).length > 0);
+    await nav.click('#test-dialog [data-close]');
+    await nav.waitForTimeout(500);
+    const toast = (await nText('#toast')).replace(/\s+/g, ' ').trim();
+    ok('logros: aviso al cerrar el diálogo (no lo tapa)', toast.includes('Conócete a ti mismo'), toast);
+    ok('test: la tarjeta recuerda el resultado', (await nText('#test-card-stats')).length > 0 && (await nText('#test-card-btn')) === 'Ver mi resultado');
+    const scores = await nav.evaluate(() => {
+        // Equilibrio: elegir siempre lo más afín a cada corriente da 100 % en esa corriente
+        const { questions } = SCHOOL_TEST;
+        return Object.keys(SCHOOL_TEST.profiles).map(s => {
+            const answers = questions.map(q => q.options.reduce((best, o, i) => ((o.points[s] || 0) > (q.options[best].points[s] || 0) ? i : best), 0));
+            return [s, SchoolTest._debug.score(answers)[0]];
+        }).filter(([s, r]) => r.id !== s || r.pct !== 100);
+    });
+    ok('test: cada corriente puede salir como resultado (100 %)', scores.length === 0, JSON.stringify(scores));
+    const shared = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    await shared.goto(URL.replace(/#.*$/, '') + '#/test/taoismo');
+    ok('enlace compartido del test: muestra el perfil e invita a hacerlo', (await shared.locator('#test-dialog').evaluate(d => d.open))
+        && (await shared.textContent('.result-school')).includes('Taoísmo') && (await shared.locator('[data-test=start]').count()) === 1);
+    await shared.close();
+
+    // ===== progreso y logros =====
+    ok('logros: primer concepto y test desbloqueados', await nav.evaluate(() => {
+        const u = JSON.parse(localStorage.getItem('philosophy-progress')).unlocked;
+        return Boolean(u.first_step && u.test_done);
+    }));
+    ok('logros: insignias en la bitácora (6 visibles, desplegable)', (await nav.locator('#ach-grid li:not([hidden])').count()) === 6);
+    await nav.click('#ach-more');
+    ok('logros: «ver todos» muestra los 13', (await nav.locator('#ach-grid li:not([hidden])').count()) === 13 && (await nav.getAttribute('#ach-more', 'aria-expanded')) === 'true');
+    await nav.click('.explore-card[data-id=epicureismo]');
+    ok('progreso: la corriente queda marcada como visitada', (await nav.locator('.explore-card[data-id=epicureismo].visited').count()) === 1);
+    ok('progreso: línea «Has explorado…»', /Has explorado \d+ de \d+ corrientes/.test(await nText('#explore-progress-text')));
+    await nav.click('.lang-btn[data-lang=pt]');
+    await nav.click('[data-action=open-quiz]');
+    ok('PT: juego y logros traducidos', (await nText('#quiz-dialog .play-title')) === 'Quem disse?' && (await nText('#ach-count')).includes('de'));
+    await nav.keyboard.press('Escape');
+
+    // ===== móvil: barra de 5 secciones y capas a pantalla completa =====
+    const m2 = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
+    m2.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await m2.goto(URL.replace(/#.*$/, '') + '#/jugar');
+    const qb = await m2.locator('#quiz-dialog').boundingBox();
+    ok('móvil: el juego ocupa toda la pantalla', qb && qb.width >= 359 && qb.height >= 735, qb && `${qb.width}x${qb.height}`);
+    await m2.keyboard.press('Escape');
+    ok('móvil: barra inferior con 5 secciones sin desbordar', (await m2.locator('.bottom-nav a').count()) === 5
+        && await m2.evaluate(() => [...document.querySelectorAll('.bottom-nav a')].every(a => a.scrollWidth <= a.clientWidth + 1)));
+    // Con isMobile, si algo desborda el navegador ensancha la página (innerWidth > 360): se compara con el ancho real
+    for (const h of ['', '#/autor/kant', '#/corriente/estoicismo']) {
+        await m2.goto(URL.replace(/#.*$/, '') + h); await m2.reload();
+        ok(`móvil 360 px: sin desbordamiento horizontal ${h || '(inicio)'}`, await m2.evaluate(() => innerWidth === 360 && document.documentElement.scrollWidth <= 360));
+    }
+
+    // saltos a secciones: exactos aunque las secciones lejanas se pinten después de la carga
+    const fresh = await m2.context().newPage();
+    await fresh.goto(URL.replace(/#.*$/, ''));
+    await fresh.keyboard.press('Tab');
+    ok('primer Tab: enlace «Saltar al contenido» visible', await fresh.evaluate(() => document.activeElement.classList.contains('skip-link') && document.activeElement.getBoundingClientRect().top >= 0));
+    await fresh.click('.bottom-nav a[href="#bitacora"]');
+    await fresh.waitForTimeout(2500);         // desplazamiento suave largo
+    const navTop = await fresh.evaluate(() => Math.round(document.getElementById('bitacora').getBoundingClientRect().top));
+    ok('móvil: el menú inferior lleva justo a la sección', Math.abs(navTop - 76) <= 2, navTop);
+    const deep = await m2.context().newPage();
+    await deep.goto(URL.replace(/#.*$/, '') + '#jugar');
+    await deep.waitForTimeout(800);
+    ok('enlace directo a una sección (#jugar) cae en su sitio', Math.abs(await deep.evaluate(() => document.getElementById('jugar').getBoundingClientRect().top) - 76) <= 2);
+    ok('tras la carga se pinta toda la página (sin cv-defer)', !(await deep.evaluate(() => document.documentElement.classList.contains('cv-defer'))));
+
     ok('sin errores de consola en toda la sesión', errors.length === 0, errors.join(' | '));
     console.log(failures ? `\n${failures} prueba(s) fallida(s)` : '\nTodas las pruebas pasan');
     await browser.close();

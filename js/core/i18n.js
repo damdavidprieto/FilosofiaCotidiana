@@ -15,10 +15,14 @@ const I18n = {
     SOURCE_LANG: 'es',
     LOCALES: { es: 'es-ES', pt: 'pt-BR' },
     _listeners: [],
+    _lang: null,             // en memoria: t() se llama cientos de veces por repintado
 
     get lang() {
-        const saved = Store.getRaw(STORE_KEYS.language, this.SOURCE_LANG);
-        return I18N_UI[saved] ? saved : this.SOURCE_LANG;
+        if (this._lang === null) {
+            const saved = Store.getRaw(STORE_KEYS.language, this.SOURCE_LANG);
+            this._lang = I18N_UI[saved] ? saved : this.SOURCE_LANG;
+        }
+        return this._lang;
     },
 
     get locale() {
@@ -28,6 +32,7 @@ const I18n = {
     /** Cambia de idioma, re-traduce el HTML estático y avisa a los componentes. */
     set(lang) {
         if (!I18N_UI[lang]) return;
+        this._lang = lang;
         Store.setRaw(STORE_KEYS.language, lang);
         this.apply();
         this._listeners.forEach(fn => fn(lang));

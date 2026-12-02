@@ -57,12 +57,22 @@ const Theme = {
     },
     /** La barra del navegador móvil toma el color de fondo de la paleta activa. */
     _syncMeta() {
+        if (this._metaPending) return;
+        this._metaPending = true;
+        requestAnimationFrame(() => {
+            this._metaPending = false;
+            this._writeMeta();
+        });
+    },
+    _writeMeta() {
         const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
         if (!bg) return;
-        document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
-        const meta = document.createElement('meta');
-        meta.name = 'theme-color';
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.appendChild(meta);
+        }
         meta.content = bg;
-        document.head.appendChild(meta);
     }
 };

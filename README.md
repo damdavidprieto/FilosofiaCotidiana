@@ -19,9 +19,15 @@
 - **Linaje en mapa (escritorio) o árbol vertical (móvil)**.
 - **Lista de lectura**: marca obras como «quiero leer» o «leída» desde la ficha de cada autor.
 - **19 paradojas** con su fuente real y notas cuando la atribución popular es errónea.
+- **«¿Quién lo dijo?»**: juego de citas textuales (nunca ideas resumidas) con cuatro autores verosímiles (misma tradición, misma época, otra época). Usa **repetición espaciada** tipo Leitner: lo que fallas vuelve hoy; lo que aciertas, a los 1, 3, 7 y 16 días, hasta que lo dominas. Teclas 1–4 e Intro.
+- **Test «¿Qué corriente va contigo?»**: 12 preguntas; la puntuación de cada corriente se normaliza por su máximo posible (ninguna sale favorecida) y el validador comprueba que todas pueden salir. Muestra afinidades, conceptos para empezar y un enlace para compartir el resultado (`#/test/estoicismo`).
+- **Progreso y 13 logros**: corrientes y autores explorados (marcados con ✓), insignias con su avance y un aviso accesible al desbloquearlas.
+- **Enlaces a cada capa**: `#/concepto/<id>`, `#/paradoja/<id>`, `#/jugar`, `#/test`. El botón «atrás» del móvil cierra el detalle en lugar de salir de la web.
+- **«¿Ves un error?»** en cada concepto y paradoja: abre una incidencia de GitHub ya rellenada con el texto, la fuente y el enlace.
 - **Bilingüe ES / PT** sin recargar la página; todo el contenido está en ambos idiomas.
 - **Bitácora de reflexión** privada: los datos se guardan solo en tu navegador (`localStorage`).
-- Sin dependencias ni compilación: HTML + CSS + JavaScript.
+- **4 paletas de color** en modo claro y oscuro, todas con contraste AA; accesible con teclado y lector de pantalla (auditado con axe-core: sin infracciones).
+- Sin dependencias ni compilación: HTML + CSS + JavaScript, **sin peticiones a terceros** (las fuentes se sirven desde la propia web).
 
 ## 🔍 Criterio de fuentes (leer antes de citar)
 
@@ -55,22 +61,29 @@ js/
     i18n.js                     Idioma, t(), I18n.pick(), data-i18n
     atlas.js                    Índices y consultas de linaje sobre los datos
     collection-view.js          Búsqueda + filtros + rejilla paginada (conceptos y paradojas)
+    overlay.js                  Diálogos con URL propia e historial («atrás» cierra)
   data/                       Contenido bilingüe { es, pt }
     taxonomy.js                 Épocas, carriles del mapa y corrientes
     philosophers.js             Autores con maestros e influencias
     works.js                    Obras principales de cada autor
     concepts/                   Conceptos por periodo (antigua, oriental, medieval, moderna…)
     paradoxes.js                Paradojas
+    school-test.js              Preguntas y perfiles del test de corrientes
   features/                   Una responsabilidad por archivo
     explorer.js                 Corrientes · épocas · autores · ficha de contexto
     lineage.js                  Mapa de linaje (SVG)
     dialogs.js                  Detalle de concepto y de paradoja (<dialog>)
+    quiz.js                     «¿Quién lo dijo?» con repetición espaciada
+    school-test.js              Test «¿Qué corriente va contigo?»
+    progress.js                 Visitas, logros y avisos (Toast)
     favorites.js · journal.js · reading-list.js · theme.js
   i18n/ui.js                  Textos de la interfaz
   app.js                      Punto de entrada: configura y conecta los componentes
 tools/
-  check-data.js               Valida datos: referencias, maestros, fechas, bilingüismo
-  e2e.js                      Pruebas en navegador real (Playwright)
+  check-data.js               Valida datos: referencias, maestros, fechas, bilingüismo,
+                              equilibrio del test y textos de interfaz (es = pt)
+  e2e.js                      Pruebas en navegador real (Playwright), escritorio y móvil
+assets/fonts/                 Fraunces, Inter y Cotidiana Serif (Source Serif 4 modificada), OFL
 ```
 
 Orden de carga de los scripts: `core/utils` → `i18n/ui` → `core/i18n` → `data/*` → `core/atlas` → `core/collection-view` → `features/*` → `app`.
@@ -106,6 +119,12 @@ node tools/e2e.js                              # pruebas en navegador
 - **Los eventos usan delegación** (`data-action`, `data-pick`, `data-pager`): no hay `onclick` inline ni funciones globales expuestas.
 - **Todo texto insertado con `innerHTML` pasa por `esc()`.**
 - **Solo se pinta la página actual** de cada lista (5 / 8 / 10 elementos según el ancho).
+- **Rendimiento** (medido en móvil con red «4G lenta» y CPU 4× más lenta): FCP ≈ 0,95 s, LCP ≈ 2,1 s, CLS ≈ 0,004 y ninguna petición a terceros.
+  - Tipografías propias recortadas a los pesos usados y con el tamaño óptico fijado (la mitad de peso), `font-display: optional` y precarga de las tres principales.
+  - Tema, paleta e idioma se aplican antes del primer pintado (sin destellos), y un esqueleto evita saltos mientras llega el JavaScript.
+  - Las secciones lejanas no se maquetan hasta después del primer fotograma (`content-visibility`, solo durante la carga para que los saltos a `#secciones` sean exactos).
+  - Sin animaciones de entrada que retrasen el contenido, sin `backdrop-filter` ni fondos fijos costosos al desplazarse.
+- **Juego y test, solo en tu navegador**: los aciertos, el progreso y los logros se guardan en `localStorage`; no hay cuentas ni analítica.
 
 ## 🤝 Contribuir
 
@@ -113,6 +132,6 @@ Las contribuciones son bienvenidas: conceptos, paradojas, correcciones de atribu
 
 ## 📜 Licencia
 
-MIT.
+Código y contenido: MIT. Tipografías: SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). Source Serif 4 se distribuye modificada con el nombre «Cotidiana Serif», como exige su nombre reservado «Source».
 
 *"La filosofía no es solo para académicos. Es para todos los que se hacen preguntas."*

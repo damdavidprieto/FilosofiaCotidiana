@@ -3,8 +3,9 @@
  *
  * Orquesta los componentes; no contiene lógica reutilizable propia.
  *   data/        taxonomía, autores (con maestros), conceptos y paradojas (es + pt)
- *   core/        utils (Store, esc) · i18n · atlas (índices y linaje) · CollectionView
- *   features/    Theme · Favorites · Journal · Explorer · Lineage · Dialogs
+ *   core/        utils (Store, esc) · i18n · atlas (índices y linaje) · CollectionView · Overlay
+ *   features/    Theme · Favorites · Journal · ReadingList · Explorer · Lineage · Dialogs
+ *                Progress (logros) · Quiz («¿Quién lo dijo?») · SchoolTest (test de corrientes)
  */
 
 const App = {
@@ -12,7 +13,8 @@ const App = {
     paradoxes: null,         // CollectionView de paradojas
     current: null,           // concepto destacado
     favoritesOnly: false,
-    streak: 0
+    streak: 0,
+    achievementsOpen: false  // lista de logros desplegada
 };
 
 const $ = id => document.getElementById(id);
@@ -57,11 +59,11 @@ function paradoxCard(x, p) {
     const preview = x.explanation.length > 130 ? x.explanation.slice(0, 130) + '…' : x.explanation;
     const topic = PARADOX_TOPICS.find(tp => tp.id === p.topic);
     return `
-        <article class="paradox-card" data-key="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(x.title)}">
+        <div class="paradox-card" data-key="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(x.title)}">
             <h3>${esc(x.title)}</h3>
             <p class="paradox-preview">${esc(preview)}</p>
             <span class="paradox-category-label">${esc(I18n.pick(topic.name))}</span>
-        </article>`;
+        </div>`;
 }
 
 // ============= CONCEPTO DESTACADO =============
@@ -136,6 +138,8 @@ function saveJournalEntry() {
     input.value = '';
     renderJournal();
     renderStats();
+    Progress.check();
+    renderAchievements();
     alert(t('alert_reflection_saved'));
 }
 
@@ -199,6 +203,92 @@ function renderReadingList() {
     box.innerHTML = html || `<p class="muted">${esc(t('reading_empty'))}</p>`;
 }
 
+// ============= PROGRESO, JUEGO Y LOGROS =============
+const schoolsWithConcepts = () => SCHOOLS.filter(s => Atlas.conceptCount.school(s.id) > 0).length;
+
+function renderExploreProgress() {
+    const { schools, authors } = Progress.summary();
+    const box = $('explore-progress');
+    box.hidden = !schools && !authors;
+    if (box.hidden) return;
+    const S = schoolsWithConcepts(), A = PHILOSOPHERS.length;
+    $('explore-progress-text').textContent = t('explore_progress', { s: schools, S, a: authors, A });
+    $('explore-progress-bar').style.width = `${Math.round(((schools / S) + (authors / A)) / 2 * 100)}%`;
+}
+
+function renderPlayCards() {
+    const q = Quiz.stats();
+    $('quiz-card-stats').textContent = q.answered
+        ? t('quiz_card_stats', { correct: q.correct, mastered: q.mastered, total: q.total }) + (q.due ? ` · ${t('quiz_card_due', { n: q.due })}` : '')
+        : t('quiz_card_new', { total: q.total, authors: q.authors });
+    const last = SchoolTest.lastSchool;
+    $('test-card-stats').textContent = last ? t('test_card_result', { school: schoolName(last) }) : '';
+    $('test-card-stats').hidden = !last;
+    $('test-card-btn').textContent = t(last ? 'test_card_btn_done' : 'test_card_btn');
+}
+
+/** Insignias: primero las conseguidas y luego las más avanzadas. Plegadas, se ven 6. */
+const ACHIEVEMENTS_FOLDED = 6;
+function renderAchievements() {
+    const list = Progress.achievements()
+        .map((a, i) => ({ ...a, i }))
+        .sort((a, b) => (b.unlocked - a.unlocked) || (b.value / b.goal - a.value / a.goal) || a.i - b.i);
+    const unlocked = list.filter(a => a.unlocked).length;
+    $('ach-count').textContent = t('ach_count', { n: unlocked, total: list.length });
+    $('ach-grid').innerHTML = list.map((a, i) => `
+        <li class="ach ${a.unlocked ? 'unlocked' : 'locked'}"${!App.achievementsOpen && i >= ACHIEVEMENTS_FOLDED ? ' hidden' : ''}>
+            <span class="ach-icon" aria-hidden="true">${a.icon}</span>
+            <span class="ach-info">
+                <strong>${esc(t('ach_' + a.id))}</strong>
+                <span class="ach-desc">${esc(t('ach_' + a.id + '_desc'))}</span>
+                ${a.unlocked
+                    ? `<span class="visually-hidden">${esc(t('ach_unlocked'))}</span>`
+                    : `<span class="ach-meter" aria-hidden="true"><span style="width:${(a.value / a.goal) * 100}%"></span></span>
+                       <span class="ach-progress"><span class="visually-hidden">${esc(t('ach_locked'))}: </span>${a.value} / ${a.goal}</span>`}
+            </span>
+        </li>`).join('');
+    const more = $('ach-more');
+    more.textContent = App.achievementsOpen ? t('ach_less') : t('ach_more', { n: list.length });
+    more.setAttribute('aria-expanded', App.achievementsOpen);
+}
+
+function renderProgress() {
+    renderExploreProgress();
+    renderPlayCards();
+    renderAchievements();
+}
+
+/** Registra una visita (concepto, paradoja, corriente, autor, linaje) y refresca los contadores. */
+function markSeen(kind, id) {
+    if (Progress.mark(kind, id)) {
+        renderExploreProgress();
+        renderAchievements();
+    }
+}
+
+/** Abre un concepto dentro de una lista de ids (para pasar al siguiente). */
+function openConceptIn(id, ids = []) {
+    const list = ids.map(x => conceptById.get(x)).filter(Boolean);
+    Dialogs.openConcept(conceptById.get(id), list);
+}
+
+/**
+ * Capas con URL propia (#/concepto/<id>, #/paradoja/<id>, #/jugar, #/test[/<corriente>]):
+ * al cargar un enlace compartido o al volver a ella con «adelante».
+ */
+function openOverlayFromUrl() {
+    const match = location.hash.match(/^#\/(concepto|paradoja|jugar|test)(?:\/([\w-]+))?$/);
+    if (!match) return false;
+    const [, kind, id] = match;
+    const options = { fromUrl: true };
+    if (kind === 'concepto' && conceptById.has(id)) Dialogs.openConcept(conceptById.get(id), Atlas.concepts, options);
+    else if (kind === 'paradoja' && paradoxById.has(id)) Dialogs.openParadox(paradoxById.get(id), Atlas.paradoxes, options);
+    else if (kind === 'jugar' && !id) Quiz.open(options);
+    else if (kind === 'test') SchoolTest.open({ ...options, school: id || null });
+    else { history.replaceState(null, '', location.pathname + location.search); return false; }   // enlace roto
+    return true;
+}
+
 // ============= ESTADÍSTICAS Y RACHA =============
 function updateStreak() {
     const today = new Date().toDateString();
@@ -249,7 +339,7 @@ function watchSections() {
             links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
         });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['explorar', 'conceptos', 'paradojas', 'bitacora', 'sobre'].forEach(id => $(id) && observer.observe($(id)));
+    ['explorar', 'conceptos', 'jugar', 'paradojas', 'bitacora', 'sobre'].forEach(id => $(id) && observer.observe($(id)));
 }
 
 // ============= ARRANQUE =============
@@ -264,6 +354,9 @@ const ACTIONS = {
         setFeatured(next);
     },
     'featured-today': () => setFeatured(conceptOfTheDay()),
+    'open-quiz': () => Quiz.open(),
+    'open-test': () => SchoolTest.open({ school: SchoolTest.lastSchool }),
+    'toggle-achievements': () => { App.achievementsOpen = !App.achievementsOpen; renderAchievements(); },
     'download-reminder': downloadReminder,
     'featured-favorite': () => App.current && toggleFavorite(App.current.id),
     'featured-detail': () => App.current && Dialogs.openConcept(App.current, Atlas.concepts),
@@ -283,6 +376,18 @@ function init() {
     Journal.init();
     ReadingList.init();
     I18n.apply();
+    updateStreak();
+    Progress.init({
+        sources: {
+            streak: () => App.streak,
+            reflections: () => Journal.count,
+            booksRead: () => ReadingList.count('read'),
+            quizCorrect: () => Quiz.stats().correct,
+            quizMastered: () => Quiz.stats().mastered,
+            testDone: () => SchoolTest.done
+        },
+        onUnlock: renderAchievements
+    });
 
     App.concepts = createCollectionView({
         name: 'concepts',
@@ -323,19 +428,42 @@ function init() {
         openParadox: id => Dialogs.openParadox(paradoxById.get(id)),
         openConcept: (id, list = []) => Dialogs.openConcept(conceptById.get(id),
             list.map(x => (typeof x === 'string' ? conceptById.get(x) : x)).filter(Boolean)),
-        onReading: () => { renderReadingList(); renderStats(); }
+        onReading: () => { renderReadingList(); renderStats(); Progress.check(); renderAchievements(); },
+        onFocus: (type, id, inLineage) => {
+            markSeen(type, id);
+            if (inLineage && type === 'author') markSeen('lineage', id);
+        }
     });
 
     Dialogs.init({
         onFavorite: concept => toggleFavorite(concept.id),
         onReflect: reflectOn,
         onAuthor: id => Explorer.showAuthor(id),
+        onSchool: id => Explorer.showSchool(id),
+        onView: (kind, item) => markSeen(kind, item.id)
+    });
+
+    Quiz.init({
+        onAnswer: () => { Progress.check(); renderPlayCards(); renderAchievements(); },
+        onConcept: openConceptIn
+    });
+
+    SchoolTest.init({
+        onComplete: () => { Progress.check(); renderPlayCards(); },
+        onConcept: openConceptIn,
         onSchool: id => Explorer.showSchool(id)
     });
 
+    // «Adelante» hasta una capa que ya se había cerrado: volver a abrirla
+    window.addEventListener('popstate', () => { if (!Overlay.active) openOverlayFromUrl(); });
+
     $('reading-list').addEventListener('click', e => {
         const mark = e.target.closest('[data-reading]');
-        if (mark) { ReadingList.cycle(mark.dataset.reading); renderReadingList(); renderStats(); Explorer.rerender(); }
+        if (mark) {
+            ReadingList.cycle(mark.dataset.reading);
+            renderReadingList(); renderStats(); Explorer.rerender();
+            Progress.check(); renderAchievements();
+        }
         const author = e.target.closest('[data-show-author]');
         if (author) Explorer.showAuthor(author.dataset.showAuthor);
     });
@@ -355,18 +483,59 @@ function init() {
         renderJournal();
         renderReadingList();
         renderStats();
+        renderProgress();
         Dialogs.rerender();
+        Quiz.rerender();
+        SchoolTest.rerender();
     });
 
     watchSections();
     watchScroll();
-    updateStreak();
     App.concepts.init();
     App.paradoxes.init();
     setFeatured(conceptOfTheDay());
     renderReadingList();
     renderJournal();
     renderStats();
+    renderProgress();
+    openOverlayFromUrl();
 }
 
-document.addEventListener('DOMContentLoaded', init);
+/**
+ * Las secciones lejanas se pintan después del primer fotograma (ver .cv-defer en el CSS):
+ * en cuanto el navegador queda libre o antes de cualquier interacción, para que los saltos
+ * a #secciones usen tamaños reales.
+ */
+function releaseDeferredRendering() {
+    const root = document.documentElement;
+    const events = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+    const release = () => {
+        root.classList.remove('cv-defer');
+        events.forEach(type => window.removeEventListener(type, release, true));
+    };
+    events.forEach(type => window.addEventListener(type, release, { capture: true, passive: true }));
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 200));
+    requestAnimationFrame(() => setTimeout(() => idle(release, { timeout: 1500 }), 0));
+    return release;
+}
+
+/** Enlace directo a una sección (#bitacora…): el contenido estaba oculto al cargar. */
+function scrollToSectionFromUrl(release) {
+    const id = location.hash.slice(1);
+    if (!/^[a-z]+$/.test(id)) return;
+    const target = document.getElementById(id);
+    if (!target || !target.closest('main')) return;
+    release();
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        init();
+    } finally {
+        // Todo el contenido aparece de una vez: sin saltos mientras se rellenaba
+        document.documentElement.classList.remove('js-pending');
+        const release = releaseDeferredRendering();
+        scrollToSectionFromUrl(release);
+    }
+});

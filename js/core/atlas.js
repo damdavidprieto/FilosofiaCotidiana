@@ -30,7 +30,14 @@ const Atlas = (() => {
 
     // Recuentos de conceptos
     const eraOfConcept = c => philosophers.get(c.author)?.era;
-    const count = (key, id) => CONCEPTS.filter(c => (key === 'era' ? eraOfConcept(c) : c[key]) === id).length;
+    // Recuentos precalculados (se consultan muchas veces al pintar paneles y selectores)
+    const counts = { author: new Map(), school: new Map(), era: new Map() };
+    CONCEPTS.forEach(c => {
+        [['author', c.author], ['school', c.school], ['era', eraOfConcept(c)]].forEach(([key, id]) => {
+            counts[key].set(id, (counts[key].get(id) || 0) + 1);
+        });
+    });
+    const count = (key, id) => counts[key].get(id) || 0;
 
     const formatYear = y => (y < 0 ? `${-y} a.C.` : `${y}`);
 

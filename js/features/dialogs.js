@@ -6,10 +6,17 @@
  *
  * Navegación dentro de la lista desde la que se abrió (resultados filtrados, conceptos
  * de un autor…): botones ‹ ›, flechas del teclado y deslizar en pantallas táctiles.
+ *
+ * Cada detalle tiene URL propia (#/concepto/<id>, #/paradoja/<id>) gestionada por
+ * Overlay: «atrás» lo cierra y el enlace se puede compartir. Incluye un enlace para
+ * reportar errores de contenido como incidencia de GitHub ya rellenada.
  */
 const Dialogs = (() => {
     const pickName = p => I18n.pick(p.name);
     const SWIPE_MIN = 60;
+    const ISSUES_URL = 'https://github.com/damdavidprieto/FilosofiaCotidiana/issues/new';
+    const ROUTE = { concept: 'concepto', paradox: 'paradoja' };
+    const hashFor = (kind, item) => `#/${ROUTE[kind]}/${item.id}`;
     let els = {}, handlers = {};
     // Estado por tipo: { item, list, index }
     const open = { concept: null, paradox: null };
@@ -71,12 +78,38 @@ const Dialogs = (() => {
             ${note ? `<aside class="note"><strong>${esc(t('lbl_note'))}.</strong> ${esc(note)}</aside>` : ''}`;
     }
 
-    const renderers = { concept: conceptHtml, paradox: paradoxHtml };
+    /** Incidencia de GitHub ya rellenada con los datos del elemento (en el idioma actual). */
+    function reportUrl(kind, item) {
+        const x = Atlas.text(item);
+        const link = location.origin + location.pathname + hashFor(kind, item);
+        const text = kind === 'concept' ? x.quote : x.explanation;
+        const body = [
+            `**${t(kind === 'concept' ? 'report_concept' : 'report_paradox')}:** ${x.title} (\`${item.id}\`)`,
+            `**${t('lbl_source')}:** ${item.source}`,
+            `**${t('report_text')}:** ${text.length > 400 ? text.slice(0, 400) + '…' : text}`,
+            `**${t('report_link')}:** ${link}`,
+            '',
+            `### ${t('report_what')}`,
+            '',
+            `### ${t('report_fix')}`,
+            ''
+        ].join('\n');
+        const title = `[${t('report_prefix')}] ${x.title}`;
+        return `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    }
+
+    const reportLink = (kind, item) => `<p class="report-line"><a class="report-link" href="${reportUrl(kind, item)}" target="_blank" rel="noopener">
+        ${esc(t('report_error'))} ↗</a> <span class="muted">${esc(t('report_hint'))}</span></p>`;
+
+    const renderers = {
+        concept: c => conceptHtml(c) + reportLink('concept', c),
+        paradox: p => paradoxHtml(p) + reportLink('paradox', p)
+    };
 
     function paint(kind, direction = 0) {
         const s = open[kind];
-        els[kind].innerHTML = `<div class="dialog-body${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
-            <div class="dialog-top">${navBar(kind)}${closeX()}</div>${renderers[kind](s.item)}</div>`;
+        Overlay.render(els[kind], `<div class="dialog-body${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
+            <div class="dialog-top">${navBar(kind)}${closeX()}</div>${renderers[kind](s.item)}</div>`);
     }
 
     function step(kind, delta) {
@@ -87,20 +120,20 @@ const Dialogs = (() => {
         s.index = next;
         s.item = s.list[next];
         paint(kind, delta);
+        Overlay.update(hashFor(kind, s.item));
+        handlers.onView?.(kind, s.item);
         els[kind].querySelector('.dialog-body').scrollTop = 0;
         els[kind].querySelector(`[data-step="${delta > 0 ? 1 : -1}"]:not([disabled])`)?.focus({ preventScroll: true });
     }
 
-    function show(kind, item, list) {
+    function show(kind, item, list, { fromUrl = false } = {}) {
+        if (!item) return;
         const all = list && list.length ? list : [item];
-        const index = Math.max(0, all.findIndex(x => x.id === item.id));
-        open[kind] = { item, list: index === -1 ? [item] : all, index };
+        const found = all.findIndex(x => x.id === item.id);
+        open[kind] = found === -1 ? { item, list: [item], index: 0 } : { item, list: all, index: found };
         paint(kind);
-        const dialog = els[kind];
-        if (!dialog.open) {
-            if (typeof dialog.showModal === 'function') dialog.showModal();
-            else dialog.setAttribute('open', '');
-        }
+        Overlay.open(els[kind], hashFor(kind, item), { fromUrl });
+        handlers.onView?.(kind, item);
     }
 
     function bind(kind) {
@@ -112,9 +145,9 @@ const Dialogs = (() => {
             const s = open[kind];
             if (!s) return;
             const author = e.target.closest('[data-author]'), school = e.target.closest('[data-school]');
-            if (author) { dialog.close(); handlers.onAuthor(author.dataset.author); }
-            else if (school) { dialog.close(); handlers.onSchool(school.dataset.school); }
-            else if (e.target.closest('[data-reflect]')) { dialog.close(); handlers.onReflect(s.item); }
+            if (author) Overlay.closeThen(() => handlers.onAuthor(author.dataset.author));
+            else if (school) Overlay.closeThen(() => handlers.onSchool(school.dataset.school));
+            else if (e.target.closest('[data-reflect]')) { const item = s.item; Overlay.closeThen(() => handlers.onReflect(item)); }
             else if (e.target.closest('[data-favorite]')) { handlers.onFavorite(s.item); paint(kind); }
         });
         dialog.addEventListener('keydown', e => {
@@ -138,7 +171,7 @@ const Dialogs = (() => {
     }
 
     return {
-        /** handlers: { onFavorite(concept), onReflect(concept), onAuthor(id), onSchool(id) } */
+        /** handlers: { onFavorite(concept), onReflect(concept), onAuthor(id), onSchool(id), onView(kind, item) } */
         init(options) {
             handlers = options;
             els = { concept: document.getElementById('concept-dialog'), paradox: document.getElementById('paradox-dialog') };
@@ -146,8 +179,8 @@ const Dialogs = (() => {
             bind('paradox');
         },
         /** `list`: lista por la que navegar (opcional). */
-        openConcept: (concept, list) => show('concept', concept, list),
-        openParadox: (paradox, list) => show('paradox', paradox, list),
+        openConcept: (concept, list, options) => show('concept', concept, list, options),
+        openParadox: (paradox, list, options) => show('paradox', paradox, list, options),
         /** Repinta lo que esté abierto (cambio de idioma, favorito). */
         rerender() {
             ['concept', 'paradox'].forEach(kind => { if (open[kind] && els[kind].open) paint(kind); });

@@ -24,7 +24,17 @@
  *   onAction    (acción, item, elemento) => void; 'open' si se pulsa la tarjeta
  */
 
+/** Se calcula una vez y al cambiar el tamaño de la ventana (leer innerWidth fuerza maquetación). */
+let pageSizeCache = null;
+window.addEventListener('resize', () => { pageSizeCache = null; }, { passive: true });
+
 function getPageSize() {
+    if (pageSizeCache !== null) return pageSizeCache;
+    pageSizeCache = computePageSize();
+    return pageSizeCache;
+}
+
+function computePageSize() {
     if (window.innerWidth < 480) return 5;
     if (window.innerWidth < 768) return 8;
     return 10;
