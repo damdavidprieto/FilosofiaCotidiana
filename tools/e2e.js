@@ -167,6 +167,72 @@ const ok = (name, cond, extra = '') => {
         return el.scrollWidth > el.clientWidth && document.documentElement.scrollWidth <= window.innerWidth + 1;
     }));
 
+    // ===== funciones nuevas (escritorio) =====
+    const desk = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+    desk.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await desk.goto(URL);
+    const dCount = sel => desk.locator(sel).count();
+    const dText = sel => desk.textContent(sel);
+
+    ok('concepto del día fijo para la fecha', (await dText('#featured-title')) === await desk.evaluate(() => Atlas.text(conceptOfTheDay()).title));
+    await desk.click('[data-action=featured-next]');
+    ok('«otro concepto» cambia la etiqueta y ofrece volver', (await dText('#featured-label')) !== 'Concepto del día' && await desk.isVisible('#featured-today'));
+    await desk.click('#featured-today');
+    ok('volver al concepto del día', (await dText('#featured-title')) === await desk.evaluate(() => Atlas.text(conceptOfTheDay()).title));
+
+    // navegación en el detalle
+    await desk.click('[data-view=concepts] .concept-card:first-child [data-action=detail]');
+    const total = await desk.evaluate(() => CONCEPTS.length);
+    ok('detalle con posición en la lista', (await dText('#concept-dialog .nav-pos')) === `1 / ${total}`);
+    const t1 = await dText('#concept-dialog h2');
+    await desk.click('#concept-dialog [data-step="1"]');
+    ok('botón «siguiente» pasa al concepto siguiente', (await dText('#concept-dialog h2')) !== t1 && (await dText('#concept-dialog .nav-pos')) === `2 / ${total}`);
+    await desk.keyboard.press('ArrowRight');
+    ok('flecha del teclado avanza', (await dText('#concept-dialog .nav-pos')) === `3 / ${total}`);
+    await desk.keyboard.press('Escape');
+    await desk.selectOption('[data-filter=author]', 'kant');
+    await desk.click('[data-view=concepts] .concept-card:first-child [data-action=detail]');
+    ok('navega dentro de la lista filtrada (Kant)', (await dText('#concept-dialog .nav-pos')).endsWith('/ 5'), await dText('#concept-dialog .nav-pos'));
+    await desk.keyboard.press('Escape');
+
+    // lista de lectura
+    await desk.goto(URL + '#/autor/kant'); await desk.reload();
+    await desk.click('.context-card .rl-btn >> nth=0');
+    ok('marcar obra como «quiero leer»', (await dCount('#reading-list li')) === 1 && (await dText('#reading-list')).includes('Crítica de la razón pura'));
+    await desk.click('.context-card .rl-btn >> nth=0');
+    ok('marcar obra como «leída» suma al contador', (await dText('#read-count')) === '1');
+    await desk.reload();
+    ok('la lista de lectura persiste', (await dCount('#reading-list li')) === 1);
+
+    // recordatorio .ics
+    await desk.fill('#reminder-time', '07:45');
+    const [download] = await Promise.all([desk.waitForEvent('download'), desk.click('[data-action=download-reminder]')]);
+    const ics = require('fs').readFileSync(await download.path(), 'utf8');
+    ok('recordatorio .ics diario a la hora elegida', /RRULE:FREQ=DAILY/.test(ics) && /DTSTART:\d{8}T074500/.test(ics) && /BEGIN:VALARM/.test(ics));
+
+    // árbol de linaje
+    await desk.click('[data-tab=lineage]');
+    await desk.click('[data-lineage-view=tree]');
+    ok('árbol de maestros con los autores', (await dCount('.tree-node')) >= 30);
+    await desk.click('.tree-node[data-id=aristoteles] >> nth=0');
+    ok('árbol: selección y camino resaltados', (await dCount('.tree-node.selected')) >= 1 && (await dCount('.tree-node.on-path')) >= 2);
+
+    // ===== deslizar en móvil =====
+    const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const mob = await touch.newPage();
+    mob.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await mob.goto(URL);
+    ok('móvil: el linaje se abre en vista de árbol', await mob.evaluate(() => { document.querySelector('[data-tab=lineage]').click(); return document.querySelectorAll('.tree-node').length > 0; }));
+    await mob.evaluate(() => document.querySelector('[data-view=concepts] .concept-card [data-action=detail]').click());
+    const before = await mob.textContent('#concept-dialog .nav-pos');
+    await mob.evaluate(() => {
+        const d = document.getElementById('concept-dialog');
+        const mk = x => new Touch({ identifier: 1, target: d, clientX: x, clientY: 400 });
+        d.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(320)], changedTouches: [mk(320)], bubbles: true }));
+        d.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [mk(120)], bubbles: true }));
+    });
+    ok('móvil: deslizar a la izquierda pasa al siguiente', (await mob.textContent('#concept-dialog .nav-pos')) !== before, before + ' → ' + await mob.textContent('#concept-dialog .nav-pos'));
+
     ok('sin errores de consola en toda la sesión', errors.length === 0, errors.join(' | '));
     console.log(failures ? `\n${failures} prueba(s) fallida(s)` : '\nTodas las pruebas pasan');
     await browser.close();

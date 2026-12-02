@@ -2,7 +2,7 @@
    FILOSOFÍA COTIDIANA - DISEÑO V2
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400;1,8..60,500&family=Inter:wght@400;500;600;700&display=swap');
 
 /* ============= COLOR TOKENS ============= */
 :root {
@@ -149,7 +149,7 @@ body {
 }
 
 .header-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: clamp(2.5rem, 8vw, 4rem);
     color: var(--text-primary);
     margin-bottom: 0.5rem;
@@ -158,7 +158,7 @@ body {
 }
 
 .header-subtitle {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: clamp(1rem, 3vw, 1.4rem);
     color: var(--text-secondary);
@@ -193,7 +193,7 @@ body {
 }
 
 .featured-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: clamp(2rem, 5vw, 3rem);
     margin-bottom: 1.5rem;
     color: var(--text-primary);
@@ -262,7 +262,7 @@ body {
 }
 
 .stat-value {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: 2.5rem;
     color: var(--accent-primary);
     font-weight: 700;
@@ -374,7 +374,7 @@ body {
 }
 
 .concept-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     color: var(--text-primary);
     margin-bottom: 1rem;
@@ -479,7 +479,7 @@ body {
 
 /* ============= JOURNAL SECTION ============= */
 .section-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: 2.2rem;
     margin-bottom: 2rem;
     color: var(--text-primary);
@@ -703,7 +703,7 @@ body {
 }
 
 .paradox-card h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-size: 1.3rem;
     color: var(--text-primary);
     margin-bottom: 1rem;
@@ -737,7 +737,7 @@ body {
 }
 
 .footer-quote {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: 1.1rem;
     color: var(--text-primary);
@@ -1088,7 +1088,7 @@ button, input, textarea { font-family: inherit; }
 .tab.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
 .tab-hint { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem; max-width: 70ch; }
 
-.group-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin: 1.5rem 0 0.75rem; color: var(--text-secondary); }
+.group-title { font-family: var(--font-display); font-size: 1.1rem; margin: 1.5rem 0 0.75rem; color: var(--text-secondary); }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.75rem; }
 .card-grid.eras { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .explore-card {
@@ -1114,7 +1114,7 @@ button, input, textarea { font-family: inherit; }
 
 .context { margin-top: 1.5rem; }
 .context-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent-primary); border-radius: 10px; padding: 1.5rem; box-shadow: var(--shadow-sm); }
-.context-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.25rem; }
+.context-card h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 0.25rem; }
 .context-card > p { margin: 0.75rem 0; color: var(--text-secondary); max-width: 75ch; }
 .context-card .relation h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-tertiary); margin-top: 0.75rem; }
 .chain { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0.35rem 0 0.75rem; }
@@ -1162,11 +1162,11 @@ button, input, textarea { font-family: inherit; }
 }
 .detail-dialog::backdrop { background: rgba(20, 15, 10, 0.55); }
 .dialog-body { padding: 1.75rem; overflow-y: auto; max-height: calc(100vh - 2rem); }
-.dialog-body h2 { font-family: 'Playfair Display', serif; font-size: 1.9rem; line-height: 1.25; margin: 0.35rem 0 0.75rem; }
+.dialog-body h2 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.25; margin: 0.35rem 0 0.75rem; }
 .dialog-body h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-tertiary); margin: 1.25rem 0 0.35rem; }
 .dialog-body p { color: var(--text-secondary); }
 .kind-line, .author-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.dialog-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.25rem; line-height: 1.6; border-left: 4px solid var(--accent-primary); padding: 0.25rem 0 0.25rem 1rem; margin: 1.25rem 0 0.75rem; color: var(--text-primary); }
+.dialog-quote { font-family: var(--font-display); font-style: italic; font-size: 1.25rem; line-height: 1.6; border-left: 4px solid var(--accent-primary); padding: 0.25rem 0 0.25rem 1rem; margin: 1.25rem 0 0.75rem; color: var(--text-primary); }
 .dialog-idea { font-size: 1.1rem; line-height: 1.7; border-left: 4px solid var(--accent-secondary); padding-left: 1rem; margin: 1.25rem 0 0.75rem; color: var(--text-primary) !important; }
 .source-line { font-size: 0.9rem; margin: 0.75rem 0; }
 .note { background: color-mix(in srgb, var(--accent-tertiary) 14%, var(--surface)); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.9rem; margin: 0.75rem 0; color: var(--text-secondary); }
@@ -1176,7 +1176,7 @@ button, input, textarea { font-family: inherit; }
 
 /* ----- paradojas, bitácora, sobre ----- */
 .paradox-card { background: var(--surface); }
-.about-subtitle { margin-top: 1.5rem; font-family: 'Playfair Display', serif; }
+.about-subtitle { margin-top: 1.5rem; font-family: var(--font-display); }
 .about-credits { margin-top: 1.5rem; opacity: 0.8; font-size: 0.95rem; }
 .journal-entry-item .journal-text { white-space: pre-wrap; }
 
@@ -1277,7 +1277,7 @@ body { font-size: 1rem; }
 
 /* ----- progreso (bitácora) ----- */
 .progress { margin-top: 2rem; }
-.progress h3 { font-family: 'Playfair Display', serif; margin-bottom: 1rem; }
+.progress h3 { font-family: var(--font-display); margin-bottom: 1rem; }
 .progress .stats-dashboard { grid-template-columns: repeat(3, 1fr); margin: 0; }
 
 /* ----- navegación ----- */
@@ -1293,8 +1293,6 @@ body { font-size: 1rem; }
 @media (max-width: 768px) {
     .site-nav { display: none; }
     .topbar { justify-content: space-between; }
-    .topbar::before { content: '📖 Filosofía Cotidiana'; font-family: 'Playfair Display', serif; font-weight: 700; color: var(--text-primary); }
-    html[lang="pt"] .topbar::before { content: '📖 Filosofia Cotidiana'; }
     .header { display: none; }
     .container { padding: 1rem 1rem 5.5rem; }
     .featured-section { padding: 1.25rem; margin-bottom: 2rem; }
@@ -1354,3 +1352,204 @@ body { font-size: 1rem; }
     .featured-actions button { flex: 1 1 0; padding: 0.65rem 0.4rem; font-size: 0.88rem; min-height: 44px; }
     .explore-section .section-subtitle { font-size: 0.95rem; }
 }
+
+/* =====================================================================
+   V5 · estética editorial
+   Tipografías: Fraunces (títulos), Source Serif 4 (citas y lectura), Inter (interfaz)
+   ===================================================================== */
+:root {
+    --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+    --font-reading: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius: 14px;
+    --radius-sm: 10px;
+}
+body {
+    font-family: var(--font-ui);
+    background:
+        radial-gradient(900px 500px at 8% -8%, color-mix(in srgb, var(--accent-tertiary) 12%, transparent), transparent 65%),
+        radial-gradient(800px 500px at 100% 0%, color-mix(in srgb, var(--accent-secondary) 7%, transparent), transparent 60%),
+        var(--bg-primary);
+    background-attachment: fixed;
+}
+h1, h2, h3, .section-title, .concept-title, .featured-title { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.01em; }
+
+/* ----- marca y barra superior ----- */
+.brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--text-primary); flex-shrink: 0; }
+.brand-mark {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent-primary); color: var(--on-accent);
+    font-family: var(--font-reading); font-style: italic; font-size: 1.25rem; line-height: 1;
+}
+.brand-name { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.topbar { gap: 1.5rem; }
+.site-nav { margin-right: auto; }
+.theme-toggle svg, .nav-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle { color: var(--text-primary); background: transparent; }
+.theme-toggle:hover { color: var(--on-accent); }
+.icon-sun, [data-theme="dark"] .icon-moon { display: none; }
+[data-theme="dark"] .icon-sun { display: block; }
+.lang-btn { background: transparent; font-size: 0.8rem; }
+
+/* ----- cabecera ----- */
+.header { padding: 2.5rem 0 2.5rem; }
+.header-mark { font-family: var(--font-reading); font-style: italic; font-size: 2.6rem; color: var(--accent-primary); line-height: 1; margin-bottom: 0.5rem; }
+.header-title { font-weight: 700; }
+.header-subtitle { font-family: var(--font-reading); font-style: italic; font-weight: 400; color: var(--text-secondary); }
+.header-tagline { color: var(--text-tertiary); }
+
+/* ----- secciones ----- */
+.eyebrow {
+    text-align: center; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.74rem; font-weight: 700;
+    color: var(--accent-primary); margin-bottom: 0.4rem;
+}
+.eyebrow::before, .eyebrow::after { content: ''; display: inline-block; width: 24px; height: 1px; background: currentColor; vertical-align: middle; margin: 0 0.6rem; opacity: 0.6; }
+.section-title { font-weight: 600; margin-bottom: 0.75rem; }
+.section-subtitle { font-family: var(--font-reading); font-style: italic; font-size: 1.1rem; }
+.explore-section, .main-content, .paradoxes-section, .journal-section, .about-section { margin-bottom: 5rem; }
+
+/* ----- concepto del día ----- */
+.featured-section {
+    position: relative; overflow: hidden; background: var(--surface);
+    border: 1px solid var(--border); border-top: 4px solid var(--era, var(--accent-primary));
+    border-radius: var(--radius); box-shadow: var(--shadow-md);
+}
+.featured-section::after {
+    content: '“'; position: absolute; right: 1.5rem; top: -1.5rem; font-family: var(--font-reading);
+    font-size: 12rem; line-height: 1; color: var(--era, var(--accent-primary)); opacity: 0.08; pointer-events: none;
+}
+.featured-label { color: var(--era, var(--accent-primary)); letter-spacing: 0.16em; }
+.featured-quote {
+    font-family: var(--font-reading); font-style: italic; font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    line-height: 1.55; color: var(--text-primary); border-left: 3px solid var(--era, var(--accent-primary));
+}
+.featured-quote.is-idea { font-style: normal; color: var(--text-secondary); }
+.meta-label { color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; }
+#featured-today { align-self: center; }
+
+/* ----- botones y controles ----- */
+.btn-primary, .btn-secondary { border-radius: var(--radius-sm); font-weight: 600; min-height: 44px; }
+.btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+.btn-secondary:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--text-tertiary); }
+.search-input { border-radius: var(--radius-sm); background: var(--surface); }
+.filter-select select {
+    appearance: none; -webkit-appearance: none; border-radius: var(--radius-sm); padding-right: 2.2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23685e54' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 16px;
+}
+.toggle-btn { white-space: nowrap; }
+.chip { background: var(--surface); }
+.chip:hover { background: var(--bg-secondary); }
+
+/* ----- tarjetas de concepto ----- */
+.concept-card {
+    border-radius: var(--radius); padding: 1.5rem 1.5rem 1.25rem; gap: 0; box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border); border-top: 3px solid var(--era, var(--accent-primary));
+}
+.concept-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border); border-top-color: var(--era); }
+.category-badge {
+    background: none; padding: 0; color: var(--era, var(--accent-primary));
+    font-size: 0.7rem; letter-spacing: 0.12em; border-radius: 0;
+}
+.kind-badge { background: none !important; border: 1px solid currentColor; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.65rem; }
+.concept-title { font-size: 1.4rem; font-weight: 600; line-height: 1.25; margin: 0.25rem 0 0.4rem; }
+.concept-card .philosopher { font-size: 0.85rem; margin-bottom: 0.9rem; }
+.concept-card .quote, .concept-card .idea {
+    font-family: var(--font-reading); font-size: 1.05rem; line-height: 1.55; border-left: none; padding-left: 0;
+    color: var(--text-primary); margin-bottom: 0.6rem;
+}
+.concept-card .quote { font-style: italic; }
+.concept-card .idea { color: var(--text-secondary); }
+.concept-card .source { margin: 0 0 1rem; font-size: 0.75rem; }
+.concept-card .application {
+    background: none; padding: 0.85rem 0 0; border-radius: 0; border-top: 1px dashed var(--border);
+    font-size: 0.9rem; margin-bottom: 0.5rem;
+}
+.card-actions { margin-top: auto; padding-top: 0.75rem; }
+.btn-icon { border-radius: 50%; width: 38px; height: 38px; background: transparent; }
+
+/* ----- paradojas y exploración ----- */
+.paradox-card { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.paradox-card h3 { font-family: var(--font-display); font-weight: 600; }
+.paradox-preview { font-family: var(--font-reading); font-size: 1rem; }
+.explore-card, .author-item, .era-group, .context-card { border-radius: var(--radius-sm); }
+.explore-card strong { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+.context-card { border-radius: var(--radius); }
+.context-card h3 { font-weight: 600; }
+.context-card > p { font-family: var(--font-reading); font-size: 1.05rem; }
+.group-title { font-weight: 600; }
+.stat-card { background: var(--surface); border-radius: var(--radius-sm); }
+.stat-value { font-family: var(--font-display); color: var(--accent-primary); }
+
+/* ----- diálogos ----- */
+.dialog-top { display: flex; align-items: center; gap: 0.5rem; margin: -0.5rem -0.5rem 0.5rem 0; position: sticky; top: -1.75rem; padding-top: 0.5rem; z-index: 2; background: var(--bg-primary); }
+.dialog-x { position: static; float: none; margin: 0 0 0 auto; }
+.dialog-nav { display: flex; align-items: center; gap: 0.4rem; }
+.nav-step { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); font-size: 1.3rem; cursor: pointer; }
+.nav-step:disabled { opacity: 0.35; cursor: default; }
+.nav-pos { font-size: 0.82rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; min-width: 4.5rem; text-align: center; }
+.swipe-hint { display: none; font-size: 0.75rem; color: var(--text-tertiary); }
+@media (hover: none) and (pointer: coarse) { .swipe-hint { display: inline; } }
+.dialog-body h2 { font-weight: 600; }
+.dialog-quote { font-family: var(--font-reading); font-size: 1.35rem; border-left-color: var(--era, var(--accent-primary)); }
+.dialog-quote::before { content: '“'; } .dialog-quote::after { content: '”'; }
+.dialog-idea, .dialog-body .lead { font-family: var(--font-reading); font-size: 1.15rem; }
+.dialog-body header { --era: var(--accent-primary); }
+.dialog-body header.era-antigua, .dialog-body header.era-medieval, .dialog-body header.era-moderna, .dialog-body header.era-contemporanea { border-top: 3px solid var(--era); padding-top: 0.75rem; }
+.from-right { animation: slide-in-right 0.22s ease-out; }
+.from-left { animation: slide-in-left 0.22s ease-out; }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-24px); } }
+
+/* ----- árbol de linaje ----- */
+.segmented { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); margin-bottom: 1rem; }
+.seg-btn { border: none; background: none; padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 600; color: var(--text-secondary); cursor: pointer; min-height: 36px; }
+.seg-btn.active { background: var(--accent-primary); color: var(--on-accent); }
+.lineage-tree { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1rem 0.5rem; }
+.tree, .tree ul { list-style: none; }
+.tree > li { padding-bottom: 0.6rem; margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-light); }
+.tree > li:last-child { border-bottom: none; }
+.tree ul { margin-left: 0.9rem; padding-left: 1rem; border-left: 2px solid var(--border); }
+.tree ul li { position: relative; }
+.tree ul li::before { content: ''; position: absolute; left: -1rem; top: 1.25rem; width: 0.8rem; border-top: 2px solid var(--border); }
+.tree-node {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.15rem 0.5rem; margin: 0.2rem 0; min-height: 40px;
+    padding: 0.35rem 0.7rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: none;
+    color: var(--text-primary); cursor: pointer; text-align: left; font-size: 0.95rem;
+}
+.tree-node:hover { background: var(--bg-secondary); }
+.tree-node .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--era); flex-shrink: 0; }
+.tree-node.on-path { border-color: var(--border); background: var(--bg-tertiary); }
+.tree-node.selected { border-color: var(--era); background: color-mix(in srgb, var(--era) 12%, var(--surface)); }
+
+/* ----- lista de lectura y recordatorio ----- */
+.reading { margin-top: 2rem; }
+.reading h3 { margin-bottom: 0.75rem; }
+.reading h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-tertiary); margin: 1rem 0 0.4rem; }
+.work-actions { display: inline-flex; align-items: center; gap: 0.6rem; justify-self: end; }
+.rl-btn {
+    border: 1px dashed var(--border); background: none; color: var(--text-secondary); border-radius: 999px;
+    padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 32px;
+}
+.rl-btn.rl-want { border-style: solid; border-color: var(--accent-secondary); color: var(--accent-secondary); }
+.rl-btn.rl-read { border-style: solid; background: var(--accent-secondary); border-color: var(--accent-secondary); color: var(--surface); }
+.reminder { margin-top: 1.25rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.reminder h4 { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 0.25rem; }
+.reminder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+.reminder-row input { font: inherit; padding: 0.5rem 0.6rem; min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); }
+.progress .stats-dashboard { grid-template-columns: repeat(4, 1fr); }
+
+/* ----- móvil ----- */
+.bottom-nav .nav-icon { display: grid; place-items: center; height: 22px; }
+@media (max-width: 768px) {
+    .brand-name { font-size: 1rem; }
+    .eyebrow::before, .eyebrow::after { width: 14px; }
+    .featured-section::after { font-size: 8rem; top: -1rem; right: 0.75rem; }
+    .concept-card { padding: 1.2rem 1.2rem 1rem; }
+    .progress .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+    .dialog-top { top: -1rem; margin-right: 0; }
+    .work-actions { justify-self: start; }
+    .explore-section, .main-content, .paradoxes-section, .journal-section, .about-section { margin-bottom: 3.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .from-right, .from-left { animation: none; } }
+.toggle-btn { background: var(--surface); }

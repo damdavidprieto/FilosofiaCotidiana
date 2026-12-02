@@ -14,6 +14,10 @@
 - **Explorar por corriente, época o autor**: fichas con descripción, autores en orden cronológico y conceptos; selectores en la lista de conceptos y enlaces compartibles (`#/autor/kant`, `#/corriente/estoicismo`, `#/epoca/moderna`, `#/linaje/platon`) que funcionan con el botón «atrás».
 - **Obras de cada autor**: ~230 obras principales con fecha y enlace de consulta (Google Libros; Proyecto Gutenberg para autores en dominio público). Se indica cuándo un autor no escribió (Sócrates, Buda), cuándo solo hay fragmentos (presocráticos) o cuándo sus lecciones las recogieron discípulos (Epicteto).
 - **Mapa de linaje**: quién fue maestro directo (línea continua) o influencia (línea discontinua) de quién, con cadena de maestros por autor.
+- **Concepto del día** (el mismo durante todo el día) y **recordatorio diario** que se añade al calendario del móvil (archivo `.ics`, sin instalar nada).
+- **Detalle navegable**: pasa al concepto anterior o siguiente deslizando en el móvil, con las flechas o con el teclado, dentro de la lista filtrada.
+- **Linaje en mapa (escritorio) o árbol vertical (móvil)**.
+- **Lista de lectura**: marca obras como «quiero leer» o «leída» desde la ficha de cada autor.
 - **19 paradojas** con su fuente real y notas cuando la atribución popular es errónea.
 - **Bilingüe ES / PT** sin recargar la página; todo el contenido está en ambos idiomas.
 - **Bitácora de reflexión** privada: los datos se guardan solo en tu navegador (`localStorage`).
@@ -61,7 +65,7 @@ js/
     explorer.js                 Corrientes · épocas · autores · ficha de contexto
     lineage.js                  Mapa de linaje (SVG)
     dialogs.js                  Detalle de concepto y de paradoja (<dialog>)
-    favorites.js · journal.js · theme.js
+    favorites.js · journal.js · reading-list.js · theme.js
   i18n/ui.js                  Textos de la interfaz
   app.js                      Punto de entrada: configura y conecta los componentes
 tools/

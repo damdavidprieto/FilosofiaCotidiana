@@ -67,6 +67,7 @@ function paradoxCard(x, p) {
 // ============= CONCEPTO DESTACADO =============
 function setFeatured(concept) {
     App.current = concept;
+    App.isDaily = concept === conceptOfTheDay();
     renderFeatured();
     renderJournalPrompt();
 }
@@ -75,6 +76,9 @@ function renderFeatured() {
     const c = App.current;
     if (!c) return;
     const x = Atlas.text(c);
+    $('featured-label').textContent = t(App.isDaily ? 'featured_label' : 'featured_label_random');
+    $('featured-today').hidden = App.isDaily;
+    $('featured-section').className = `featured-section era-${Atlas.philosophers.get(c.author).era}`;
     $('featured-title').textContent = x.title;
     $('featured-quote').textContent = c.type === 'q' ? `“${x.quote}”` : x.quote;
     $('featured-quote').classList.toggle('is-idea', c.type !== 'q');
@@ -93,6 +97,14 @@ function renderFeaturedFavorite() {
 }
 
 const randomConcept = () => Atlas.concepts[Math.floor(Math.random() * Atlas.concepts.length)];
+
+/** El mismo concepto durante todo el día (para todos los visitantes). */
+function conceptOfTheDay(date = new Date()) {
+    const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+    let hash = 0;
+    for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return Atlas.concepts[hash % Atlas.concepts.length];
+}
 
 function toggleFavorite(id) {
     Favorites.toggle(id);
@@ -134,6 +146,59 @@ function reflectOn(concept) {
     setTimeout(() => $('journal-entry').focus({ preventScroll: true }), 400);
 }
 
+// ============= RECORDATORIO DIARIO (.ics) =============
+/**
+ * Genera un evento diario para el calendario del dispositivo. No necesita permisos ni
+ * servidor: el calendario (iOS, Android, escritorio) se encarga del aviso.
+ */
+function downloadReminder() {
+    const [hh, mm] = ($('reminder-time').value || '08:30').split(':');
+    const start = new Date();
+    start.setDate(start.getDate() + 1);
+    const pad = n => String(n).padStart(2, '0');
+    const day = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}`;
+    const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const url = location.origin + location.pathname;
+    const escIcs = v => v.replace(/[\\,;]/g, m => '\\' + m);
+    const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Filosofia Cotidiana//ES', 'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:concepto-del-dia-${day}@filosofia-cotidiana`,
+        `DTSTAMP:${now}`,
+        `DTSTART:${day}T${hh}${mm}00`,
+        'DURATION:PT5M',
+        'RRULE:FREQ=DAILY',
+        `SUMMARY:${escIcs(t('reminder_event'))}`,
+        `DESCRIPTION:${escIcs(t('reminder_event_desc'))} ${url}`,
+        `URL:${url}`,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${escIcs(t('reminder_event'))}`, 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    link.download = 'filosofia-cotidiana-recordatorio.ics';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+}
+
+// ============= LISTA DE LECTURA =============
+function renderReadingList() {
+    const box = $('reading-list');
+    const group = status => {
+        const items = ReadingList.entries(status);
+        if (!items.length) return '';
+        return `<h4>${esc(t(status === 'want' ? 'reading_want' : 'reading_read'))} (${items.length})</h4><ul class="works">${items.map(({ id, authorId, work }) => {
+            const title = I18n.pick(work.title);
+            return `<li><span class="work-year">${esc(work.year)}</span>
+                <span class="work-title">${esc(title)} <button class="link-btn" data-show-author="${authorId}">${esc(authorName(authorId))}</button></span>
+                <span class="work-actions">${ReadingList.button(id, title)}</span></li>`;
+        }).join('')}</ul>`;
+    };
+    const html = group('want') + group('read');
+    box.innerHTML = html || `<p class="muted">${esc(t('reading_empty'))}</p>`;
+}
+
 // ============= ESTADÍSTICAS Y RACHA =============
 function updateStreak() {
     const today = new Date().toDateString();
@@ -157,9 +222,10 @@ function renderStats() {
         a: PHILOSOPHERS.length,
         s: SCHOOLS.filter(s => Atlas.conceptCount.school(s.id) > 0).length
     });
-    $('streak-count').textContent = `${App.streak} ${t('stat_days')}`;
+    $('streak-count').textContent = `${App.streak} ${t(App.streak === 1 ? 'stat_day' : 'stat_days')}`;
     $('favorites-count').textContent = Favorites.count;
     $('reflections-count').textContent = Journal.count;
+    $('read-count').textContent = ReadingList.count('read');
     const btn = $('favorites-only-btn');
     btn.classList.toggle('active', App.favoritesOnly);
     btn.setAttribute('aria-pressed', App.favoritesOnly);
@@ -190,9 +256,15 @@ function watchSections() {
 const ACTIONS = {
     'toggle-theme': () => Theme.toggle(),
     'set-lang': el => I18n.set(el.dataset.lang),
-    'featured-next': () => setFeatured(randomConcept()),
+    'featured-next': () => {
+        let next = randomConcept();
+        while (Atlas.concepts.length > 1 && next === App.current) next = randomConcept();
+        setFeatured(next);
+    },
+    'featured-today': () => setFeatured(conceptOfTheDay()),
+    'download-reminder': downloadReminder,
     'featured-favorite': () => App.current && toggleFavorite(App.current.id),
-    'featured-detail': () => App.current && Dialogs.openConcept(App.current),
+    'featured-detail': () => App.current && Dialogs.openConcept(App.current, Atlas.concepts),
     'save-journal': saveJournalEntry,
     'toggle-history': () => { $('journal-history').hidden = !$('journal-history').hidden; },
     'toggle-favorites-only': () => {
@@ -207,6 +279,7 @@ function init() {
     Theme.init();
     Favorites.init(legacyConceptId);
     Journal.init();
+    ReadingList.init();
     I18n.apply();
 
     App.concepts = createCollectionView({
@@ -223,7 +296,7 @@ function init() {
         renderCard: conceptCard,
         onAction(action, concept) {
             if (action === 'favorite') toggleFavorite(concept.id);
-            else Dialogs.openConcept(concept);
+            else Dialogs.openConcept(concept, App.concepts.list());
         }
     });
 
@@ -240,13 +313,15 @@ function init() {
         pillClass: 'paradox-category-pill',
         emptyText: () => t('no_paradoxes_found'),
         renderCard: paradoxCard,
-        onAction: (action, paradox) => Dialogs.openParadox(paradox)
+        onAction: (action, paradox) => Dialogs.openParadox(paradox, App.paradoxes.list())
     });
 
     Explorer.init({
         onChange: () => App.concepts.refresh(),
         openParadox: id => Dialogs.openParadox(paradoxById.get(id)),
-        openConcept: id => Dialogs.openConcept(conceptById.get(id))
+        openConcept: (id, list = []) => Dialogs.openConcept(conceptById.get(id),
+            list.map(x => (typeof x === 'string' ? conceptById.get(x) : x)).filter(Boolean)),
+        onReading: () => { renderReadingList(); renderStats(); }
     });
 
     Dialogs.init({
@@ -254,6 +329,13 @@ function init() {
         onReflect: reflectOn,
         onAuthor: id => Explorer.showAuthor(id),
         onSchool: id => Explorer.showSchool(id)
+    });
+
+    $('reading-list').addEventListener('click', e => {
+        const mark = e.target.closest('[data-reading]');
+        if (mark) { ReadingList.cycle(mark.dataset.reading); renderReadingList(); renderStats(); Explorer.rerender(); }
+        const author = e.target.closest('[data-show-author]');
+        if (author) Explorer.showAuthor(author.dataset.showAuthor);
     });
 
     document.addEventListener('click', e => {
@@ -269,6 +351,7 @@ function init() {
         renderFeatured();
         renderJournalPrompt();
         renderJournal();
+        renderReadingList();
         renderStats();
         Dialogs.rerender();
     });
@@ -278,7 +361,8 @@ function init() {
     updateStreak();
     App.concepts.init();
     App.paradoxes.init();
-    setFeatured(randomConcept());
+    setFeatured(conceptOfTheDay());
+    renderReadingList();
     renderJournal();
     renderStats();
 }

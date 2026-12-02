@@ -94,7 +94,30 @@ const Lineage = (() => {
         return { svg: svg + '</svg>', nodes };
     }
 
+    /**
+     * Árbol vertical de maestros directos (pensado para móvil): un árbol por cada autor
+     * que tuvo discípulos pero no tiene maestro registrado. Quien tuvo dos maestros
+     * aparece bajo ambos.
+     */
+    function tree(selectedId) {
+        const path = selectedId ? new Set(Atlas.teacherChain(selectedId)) : new Set();
+        const byBirth = (a, b) => Atlas.philosophers.get(a).born - Atlas.philosophers.get(b).born;
+        const node = (id, trail) => {
+            const p = Atlas.philosophers.get(id);
+            const children = Atlas.studentsOf(id).filter(c => !trail.has(c)).sort(byBirth);
+            const next = new Set(trail).add(id);
+            const cls = `tree-node era-${p.era}${id === selectedId ? ' selected' : path.has(id) ? ' on-path' : ''}`;
+            return `<li><button class="${cls}" data-pick="author" data-id="${id}">
+                    <span class="dot" aria-hidden="true"></span><strong>${esc(nameOf(p))}</strong>
+                    <span class="chip-meta">${esc(Atlas.dates(p))}</span></button>
+                ${children.length ? `<ul>${children.map(c => node(c, next)).join('')}</ul>` : ''}</li>`;
+        };
+        const roots = PHILOSOPHERS.filter(p => !p.teachers.length && Atlas.studentsOf(p.id).length).map(p => p.id).sort(byBirth);
+        return `<ul class="tree">${roots.map(r => node(r, new Set())).join('')}</ul>`;
+    }
+
     return {
+        tree,
         /** Pinta el mapa en `container`. Devuelve { select(id) }. */
         mount(container, onSelect) {
             const { svg, nodes } = build();

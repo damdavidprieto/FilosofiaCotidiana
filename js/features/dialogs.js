@@ -2,23 +2,29 @@
  * Feature · diálogos de detalle (concepto y paradoja)
  *
  * Usan el elemento nativo <dialog>: foco atrapado, cierre con Esc y accesible por
- * teclado. También se cierran al pulsar fuera del cuadro o en [data-close].
+ * teclado. Se cierran al pulsar fuera del cuadro o en [data-close].
+ *
+ * Navegación dentro de la lista desde la que se abrió (resultados filtrados, conceptos
+ * de un autor…): botones ‹ ›, flechas del teclado y deslizar en pantallas táctiles.
  */
 const Dialogs = (() => {
     const pickName = p => I18n.pick(p.name);
-    let conceptEl, paradoxEl, handlers = {}, currentConcept = null, currentParadox = null;
+    const SWIPE_MIN = 60;
+    let els = {}, handlers = {};
+    // Estado por tipo: { item, list, index }
+    const open = { concept: null, paradox: null };
 
     const closeX = () => `<button class="dialog-x" data-close aria-label="${esc(t('btn_close'))}">✕</button>`;
 
-    function bind(dialog) {
-        dialog.addEventListener('click', e => {
-            if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
-        });
-    }
-
-    function show(dialog) {
-        if (typeof dialog.showModal === 'function') dialog.showModal();
-        else dialog.setAttribute('open', '');
+    function navBar(kind) {
+        const s = open[kind];
+        if (!s || s.list.length < 2) return '';
+        return `<nav class="dialog-nav" aria-label="${esc(t('lbl_browse'))}">
+            <button class="nav-step" data-step="-1" aria-label="${esc(t('btn_prev_item'))}" ${s.index <= 0 ? 'disabled' : ''}>‹</button>
+            <span class="nav-pos">${s.index + 1} / ${s.list.length}</span>
+            <button class="nav-step" data-step="1" aria-label="${esc(t('btn_next_item'))}" ${s.index >= s.list.length - 1 ? 'disabled' : ''}>›</button>
+            <span class="swipe-hint">${esc(t('swipe_hint'))}</span>
+        </nav>`;
     }
 
     function conceptHtml(c) {
@@ -29,7 +35,7 @@ const Dialogs = (() => {
         const note = c.note ? I18n.pick(c.note) : null;
         const fav = Favorites.has(c.id);
         return `
-            <header>
+            <header class="era-${author.era}">
                 <p class="kind-line"><span class="kind-badge ${isQuote ? 'q' : 'i'}">${esc(t(isQuote ? 'lbl_quote' : 'lbl_idea'))}</span>
                    <span class="muted">${esc(t('lbl_level'))}: ${esc(t('level_' + c.level))}</span></p>
                 <h2 id="concept-dialog-title">${esc(x.title)}</h2>
@@ -37,7 +43,7 @@ const Dialogs = (() => {
                    <span class="muted">${esc(Atlas.dates(author))}</span>
                    <button class="chip" data-school="${school.id}">${esc(I18n.pick(school.name))}</button></p>
             </header>
-            ${isQuote ? `<blockquote class="dialog-quote">“${esc(x.quote)}”</blockquote>` : `<p class="dialog-idea">${esc(x.quote)}</p>`}
+            ${isQuote ? `<blockquote class="dialog-quote">${esc(x.quote)}</blockquote>` : `<p class="dialog-idea">${esc(x.quote)}</p>`}
             <p class="source-line"><strong>${esc(t('lbl_source'))}:</strong> ${esc(c.source)}<br>
                <span class="muted">${esc(t(isQuote ? 'quote_translated' : 'idea_not_quote'))}</span></p>
             ${note ? `<aside class="note"><strong>${esc(t('lbl_note'))}.</strong> ${esc(note)}</aside>` : ''}
@@ -45,9 +51,8 @@ const Dialogs = (() => {
             <section><h3>${esc(t('lbl_prompt'))}</h3><p>${esc(x.prompt)}</p></section>
             <p class="tags">${c.tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join(' ')}</p>
             <footer class="dialog-actions">
-                <button class="btn-secondary" data-favorite>${fav ? '♥' : '♡'} ${esc(t('btn_favorite_title'))}</button>
+                <button class="btn-secondary" data-favorite aria-pressed="${fav}">${fav ? '♥' : '♡'} ${esc(t('btn_favorite_title'))}</button>
                 <button class="btn-primary" data-reflect>${esc(t('btn_reflect'))}</button>
-                <button class="btn-secondary" data-close>${esc(t('btn_close'))}</button>
             </footer>`;
     }
 
@@ -56,54 +61,96 @@ const Dialogs = (() => {
         const author = p.authorId ? Atlas.philosophers.get(p.authorId) : null;
         const note = p.note ? I18n.pick(p.note) : null;
         return `
-            <header><h2 id="paradox-dialog-title">${esc(x.title)}</h2>
-                <p class="muted">${esc(I18n.pick(PARADOX_TOPICS.find(tp => tp.id === p.topic).name))}</p></header>
-            <section><h3>${esc(t('paradox_dilemma'))}</h3><p>${esc(x.explanation)}</p></section>
+            <header><p class="kind-line"><span class="muted">${esc(I18n.pick(PARADOX_TOPICS.find(tp => tp.id === p.topic).name))}</span></p>
+                <h2 id="paradox-dialog-title">${esc(x.title)}</h2></header>
+            <section><h3>${esc(t('paradox_dilemma'))}</h3><p class="lead">${esc(x.explanation)}</p></section>
             <section><h3>${esc(t('paradox_reflection'))}</h3><p>${esc(x.reflection)}</p></section>
             <section><h3>${esc(t('paradox_application'))}</h3><p>${esc(x.application)}</p></section>
             <p class="source-line"><strong>${esc(t('paradox_origin'))}:</strong> ${esc(p.source)}
                ${author ? `<br><button class="chip" data-author="${author.id}">${esc(pickName(author))}</button>` : ''}</p>
-            ${note ? `<aside class="note"><strong>${esc(t('lbl_note'))}.</strong> ${esc(note)}</aside>` : ''}
-            <footer class="dialog-actions"><button class="btn-secondary" data-close>${esc(t('btn_close'))}</button></footer>`;
+            ${note ? `<aside class="note"><strong>${esc(t('lbl_note'))}.</strong> ${esc(note)}</aside>` : ''}`;
+    }
+
+    const renderers = { concept: conceptHtml, paradox: paradoxHtml };
+
+    function paint(kind, direction = 0) {
+        const s = open[kind];
+        els[kind].innerHTML = `<div class="dialog-body${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
+            <div class="dialog-top">${navBar(kind)}${closeX()}</div>${renderers[kind](s.item)}</div>`;
+    }
+
+    function step(kind, delta) {
+        const s = open[kind];
+        if (!s) return;
+        const next = s.index + delta;
+        if (next < 0 || next >= s.list.length) return;
+        s.index = next;
+        s.item = s.list[next];
+        paint(kind, delta);
+        els[kind].querySelector('.dialog-body').scrollTop = 0;
+        els[kind].querySelector(`[data-step="${delta > 0 ? 1 : -1}"]:not([disabled])`)?.focus({ preventScroll: true });
+    }
+
+    function show(kind, item, list) {
+        const all = list && list.length ? list : [item];
+        const index = Math.max(0, all.findIndex(x => x.id === item.id));
+        open[kind] = { item, list: index === -1 ? [item] : all, index };
+        paint(kind);
+        const dialog = els[kind];
+        if (!dialog.open) {
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        }
+    }
+
+    function bind(kind) {
+        const dialog = els[kind];
+        dialog.addEventListener('click', e => {
+            if (e.target === dialog || e.target.closest('[data-close]')) return dialog.close();
+            const stepBtn = e.target.closest('[data-step]');
+            if (stepBtn) return step(kind, Number(stepBtn.dataset.step));
+            const s = open[kind];
+            if (!s) return;
+            const author = e.target.closest('[data-author]'), school = e.target.closest('[data-school]');
+            if (author) { dialog.close(); handlers.onAuthor(author.dataset.author); }
+            else if (school) { dialog.close(); handlers.onSchool(school.dataset.school); }
+            else if (e.target.closest('[data-reflect]')) { dialog.close(); handlers.onReflect(s.item); }
+            else if (e.target.closest('[data-favorite]')) { handlers.onFavorite(s.item); paint(kind); }
+        });
+        dialog.addEventListener('keydown', e => {
+            if (e.target.matches('input, textarea, select')) return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); step(kind, 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); step(kind, -1); }
+        });
+        let start = null;
+        dialog.addEventListener('touchstart', e => {
+            const p = e.touches[0];
+            start = { x: p.clientX, y: p.clientY };
+        }, { passive: true });
+        dialog.addEventListener('touchend', e => {
+            if (!start) return;
+            const p = e.changedTouches[0];
+            const dx = p.clientX - start.x, dy = p.clientY - start.y;
+            start = null;
+            if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) step(kind, dx < 0 ? 1 : -1);
+        }, { passive: true });
+        dialog.addEventListener('close', () => { open[kind] = null; });
     }
 
     return {
         /** handlers: { onFavorite(concept), onReflect(concept), onAuthor(id), onSchool(id) } */
         init(options) {
             handlers = options;
-            conceptEl = document.getElementById('concept-dialog');
-            paradoxEl = document.getElementById('paradox-dialog');
-            [conceptEl, paradoxEl].forEach(bind);
-
-            conceptEl.addEventListener('click', e => {
-                if (!currentConcept) return;
-                const author = e.target.closest('[data-author]'), school = e.target.closest('[data-school]');
-                if (author) { conceptEl.close(); handlers.onAuthor(author.dataset.author); }
-                else if (school) { conceptEl.close(); handlers.onSchool(school.dataset.school); }
-                else if (e.target.closest('[data-reflect]')) { conceptEl.close(); handlers.onReflect(currentConcept); }
-                else if (e.target.closest('[data-favorite]')) { handlers.onFavorite(currentConcept); this.rerender(); }
-            });
-            paradoxEl.addEventListener('click', e => {
-                const author = e.target.closest('[data-author]');
-                if (author) { paradoxEl.close(); handlers.onAuthor(author.dataset.author); }
-            });
-            conceptEl.addEventListener('close', () => { currentConcept = null; });
-            paradoxEl.addEventListener('close', () => { currentParadox = null; });
+            els = { concept: document.getElementById('concept-dialog'), paradox: document.getElementById('paradox-dialog') };
+            bind('concept');
+            bind('paradox');
         },
-        openConcept(concept) {
-            currentConcept = concept;
-            conceptEl.innerHTML = `<div class="dialog-body">${closeX()}${conceptHtml(concept)}</div>`;
-            show(conceptEl);
-        },
-        openParadox(paradox) {
-            currentParadox = paradox;
-            paradoxEl.innerHTML = `<div class="dialog-body">${closeX()}${paradoxHtml(paradox)}</div>`;
-            show(paradoxEl);
-        },
+        /** `list`: lista por la que navegar (opcional). */
+        openConcept: (concept, list) => show('concept', concept, list),
+        openParadox: (paradox, list) => show('paradox', paradox, list),
         /** Repinta lo que esté abierto (cambio de idioma, favorito). */
         rerender() {
-            if (currentConcept && conceptEl.open) conceptEl.innerHTML = `<div class="dialog-body">${closeX()}${conceptHtml(currentConcept)}</div>`;
-            if (currentParadox && paradoxEl.open) paradoxEl.innerHTML = `<div class="dialog-body">${closeX()}${paradoxHtml(currentParadox)}</div>`;
+            ['concept', 'paradox'].forEach(kind => { if (open[kind] && els[kind].open) paint(kind); });
         }
     };
 })();

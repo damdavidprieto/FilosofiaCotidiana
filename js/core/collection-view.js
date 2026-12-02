@@ -150,6 +150,8 @@ function createCollectionView(cfg) {
             renderPills();
             refresh();
         },
-        get total() { return state.filtered.length; }
+        get total() { return state.filtered.length; },
+        /** Elementos que cumplen los filtros actuales, en orden (para navegar en el detalle). */
+        list: () => state.filtered
     };
 }

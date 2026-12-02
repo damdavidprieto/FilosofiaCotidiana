@@ -16,11 +16,14 @@
     <link rel="icon" type="image/png" href="favicon.png">
     <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <!-- BARRA SUPERIOR -->
     <div class="topbar">
+        <a class="brand" href="#" data-action="scroll-top" aria-label="Filosofía Cotidiana"><span class="brand-mark" aria-hidden="true">φ</span><span class="brand-name" data-i18n="brand">Filosofía Cotidiana</span></a>
         <nav class="site-nav" aria-label="Secciones">
             <a href="#explorar" data-i18n="nav_explore">Explorar</a>
             <a href="#conceptos" data-i18n="nav_concepts">Conceptos</a>
@@ -34,7 +37,8 @@
                 <button class="lang-btn" data-lang="pt" data-action="set-lang">PT</button>
             </div>
             <button class="theme-toggle" data-action="toggle-theme" data-i18n-title="btn_theme" aria-label="Cambiar tema claro/oscuro">
-                <span id="theme-icon">🌙</span>
+                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
             </button>
         </div>
     </div>
@@ -42,14 +46,15 @@
     <div class="container">
         <!-- CABECERA -->
         <header class="header">
-            <h1 class="header-title" data-i18n="header_title">📖 Filosofía Cotidiana</h1>
+            <p class="header-mark" aria-hidden="true">φ</p>
+            <h1 class="header-title" data-i18n="header_title">Filosofía Cotidiana</h1>
             <p class="header-subtitle" data-i18n="header_subtitle">Corrientes, autores y linajes del pensamiento aplicados a tu vida</p>
             <p class="header-tagline" data-i18n="header_tagline">Explora a los grandes filósofos por corriente, época o autor, y llévalos a tu día a día</p>
         </header>
 
         <!-- CONCEPTO DEL DÍA -->
         <section class="featured-section" id="featured-section">
-            <div class="featured-label" data-i18n="featured_label">✨ Concepto del Día</div>
+            <div class="featured-label" id="featured-label">Concepto del día</div>
             <h2 class="featured-title" id="featured-title">…</h2>
             <p class="featured-quote" id="featured-quote">…</p>
             <div class="featured-meta">
@@ -70,12 +75,14 @@
                 <button class="btn-primary" data-action="featured-next" data-i18n="btn_another_concept">Otro concepto</button>
                 <button class="btn-secondary" data-action="featured-detail" data-i18n="btn_see_detail">Ver detalle</button>
                 <button class="btn-secondary" data-action="featured-favorite" id="favorite-btn">♡ Favorito</button>
+                <button class="link-btn" data-action="featured-today" id="featured-today" data-i18n="btn_back_today" hidden>Volver al concepto del día</button>
             </div>
         </section>
 
         <!-- EXPLORAR: corriente, época, autor y linaje -->
         <section class="explore-section" id="explorar" data-view="explore">
-            <h2 class="section-title" data-i18n="section_explore">🧭 Explorar el pensamiento</h2>
+            <p class="eyebrow" data-i18n="eyebrow_explore"></p>
+            <h2 class="section-title" data-i18n="section_explore">El mapa del pensamiento</h2>
             <p class="section-subtitle" data-i18n="explore_subtitle">Entra por la corriente, la época o el autor, o recorre quién fue maestro de quién.</p>
             <p class="explore-counts" id="explore-counts"></p>
             <div class="tabs" role="tablist">
@@ -91,7 +98,8 @@
 
         <!-- CONCEPTOS -->
         <main class="main-content" id="conceptos" data-view="concepts">
-            <h2 class="section-title" data-i18n="section_concepts">📚 Conceptos Filosóficos</h2>
+            <p class="eyebrow" data-i18n="eyebrow_concepts"></p>
+            <h2 class="section-title" data-i18n="section_concepts">Conceptos</h2>
 
             <div class="toolbar">
                 <div class="search-box">
@@ -115,7 +123,8 @@
 
         <!-- PARADOJAS -->
         <section class="paradoxes-section" id="paradojas" data-view="paradoxes">
-            <h2 class="section-title" data-i18n="section_paradoxes">🎭 Paradojas Filosóficas</h2>
+            <p class="eyebrow" data-i18n="eyebrow_paradoxes"></p>
+            <h2 class="section-title" data-i18n="section_paradoxes">Paradojas y dilemas</h2>
             <p class="section-subtitle" data-i18n="paradoxes_subtitle">Dilemas clásicos con su fuente y su historia real</p>
 
             <div class="toolbar">
@@ -136,7 +145,8 @@
 
         <!-- BITÁCORA -->
         <section class="journal-section" id="bitacora">
-            <h2 class="section-title" data-i18n="section_journal">📝 Mi Bitácora de Reflexión</h2>
+            <p class="eyebrow" data-i18n="eyebrow_journal"></p>
+            <h2 class="section-title" data-i18n="section_journal">Tu bitácora</h2>
             <div class="journal-container">
                 <div class="journal-card">
                     <p class="journal-prompt" id="journal-prompt" data-i18n="journal_prompt">Pregunta del día: ¿Cómo puedes aplicar la sabiduría a tu vida hoy?</p>
@@ -154,7 +164,21 @@
                         <div class="stat-card"><div class="stat-value" id="streak-count">0</div><div class="stat-label" data-i18n="stat_streak">Racha 🔥</div></div>
                         <div class="stat-card"><div class="stat-value" id="favorites-count">0</div><div class="stat-label" data-i18n="stat_favorites">Favoritos</div></div>
                         <div class="stat-card"><div class="stat-value" id="reflections-count">0</div><div class="stat-label" data-i18n="stat_reflections">Reflexiones</div></div>
+                        <div class="stat-card"><div class="stat-value" id="read-count">0</div><div class="stat-label" data-i18n="stat_read">Obras leídas</div></div>
                     </div>
+                    <div class="reminder">
+                        <h4 data-i18n="reminder_title">Recordatorio diario</h4>
+                        <p class="muted" data-i18n="reminder_text">Añade a tu calendario un aviso diario para leer el concepto del día.</p>
+                        <div class="reminder-row">
+                            <label><span data-i18n="reminder_time">Hora</span> <input type="time" id="reminder-time" value="08:30"></label>
+                            <button class="btn-secondary" data-action="download-reminder" data-i18n="btn_reminder">Añadir al calendario</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reading">
+                    <h3 data-i18n="reading_title">Mi lista de lectura</h3>
+                    <div id="reading-list"></div>
                 </div>
 
                 <div class="journal-history" id="journal-history" hidden>
@@ -166,7 +190,8 @@
 
         <!-- SOBRE EL PROYECTO -->
         <section class="about-section" id="sobre">
-            <h2 class="section-title" data-i18n="section_about">📚 Sobre este proyecto</h2>
+            <p class="eyebrow" data-i18n="eyebrow_about"></p>
+            <h2 class="section-title" data-i18n="section_about">Sobre este proyecto</h2>
             <div class="about-content">
                 <p data-i18n="about_description">Filosofía Cotidiana acerca el pensamiento profundo a la vida real. Cada concepto incluye:</p>
                 <ul>
@@ -197,10 +222,10 @@
 
     <!-- NAVEGACIÓN INFERIOR (móvil) -->
     <nav class="bottom-nav" aria-label="Secciones">
-        <a href="#explorar"><span aria-hidden="true">🧭</span><span data-i18n="nav_explore">Explorar</span></a>
-        <a href="#conceptos"><span aria-hidden="true">📚</span><span data-i18n="nav_concepts">Conceptos</span></a>
-        <a href="#paradojas"><span aria-hidden="true">🎭</span><span data-i18n="nav_paradoxes">Paradojas</span></a>
-        <a href="#bitacora"><span aria-hidden="true">📝</span><span data-i18n="nav_journal">Bitácora</span></a>
+        <a href="#explorar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="nav_explore">Explorar</span></a>
+        <a href="#conceptos"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><span data-i18n="nav_concepts">Conceptos</span></a>
+        <a href="#paradojas"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg></span><span data-i18n="nav_paradoxes">Paradojas</span></a>
+        <a href="#bitacora"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span data-i18n="nav_journal">Bitácora</span></a>
     </nav>
 
     <button class="back-to-top" data-action="scroll-top" data-i18n-title="btn_top" aria-label="Volver arriba">↑</button>
@@ -225,6 +250,7 @@
     <script src="js/features/theme.js"></script>
     <script src="js/features/favorites.js"></script>
     <script src="js/features/journal.js"></script>
+    <script src="js/features/reading-list.js"></script>
     <script src="js/features/lineage.js"></script>
     <script src="js/features/explorer.js"></script>
     <script src="js/features/dialogs.js"></script>

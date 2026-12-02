@@ -18,10 +18,11 @@ const Explorer = (() => {
         tab: 'schools',
         focus: null,                       // { type: 'school'|'era'|'author', id }
         filters: { school: null, era: null, author: null },
-        authorQuery: ''
+        authorQuery: '',
+        lineageView: window.innerWidth <= 768 ? 'tree' : 'map'
     };
     let root, panel, context, hint, chipsEl, selectsEl, lineage;
-    let onChange, openParadox, openConcept;
+    let onChange, openParadox, openConcept, onReading;
 
     const ROUTES = { school: 'corriente', era: 'epoca', author: 'autor' };
     const ROUTE_TYPES = { corriente: 'school', epoca: 'era', autor: 'author', linaje: 'author' };
@@ -98,10 +99,15 @@ const Explorer = (() => {
     }
 
     function lineagePanel() {
-        return `<div class="lineage-scroll" data-role="lineage"></div>
-            <p class="legend"><span class="key teacher"></span>${esc(t('legend_teacher'))}
-              <span class="key influence"></span>${esc(t('legend_influence'))}
-              <span class="muted">· ${esc(t('lineage_note'))}</span></p>`;
+        const toggle = ['tree', 'map'].map(v => `<button class="seg-btn${state.lineageView === v ? ' active' : ''}" data-lineage-view="${v}" aria-pressed="${state.lineageView === v}">${esc(t('view_' + v))}</button>`).join('');
+        const view = state.lineageView === 'tree'
+            ? `<div class="lineage-tree">${Lineage.tree(state.focus?.type === 'author' ? state.focus.id : null)}</div>
+               <p class="legend muted">${esc(t('tree_note'))}</p>`
+            : `<div class="lineage-scroll" data-role="lineage"></div>
+               <p class="legend"><span class="key teacher"></span>${esc(t('legend_teacher'))}
+                 <span class="key influence"></span>${esc(t('legend_influence'))}
+                 <span class="muted">· ${esc(t('lineage_note'))}</span></p>`;
+        return `<div class="segmented" role="group">${toggle}</div>${view}`;
     }
 
     // ---------- fichas ----------
@@ -120,7 +126,8 @@ const Explorer = (() => {
             const title = I18n.pick(w.title);
             return `<li><span class="work-year">${esc(w.year)}</span>
                 <span class="work-title">${esc(title)}</span>
-                <a class="work-link" href="${search(title)}" target="_blank" rel="noopener" aria-label="${esc(t('btn_search_book') + ': ' + title)}">${esc(t('btn_search_book'))} ↗</a></li>`;
+                <span class="work-actions">${ReadingList.button(ReadingList.idOf(p.id, w), title)}
+                <a class="work-link" href="${search(title)}" target="_blank" rel="noopener" aria-label="${esc(t('btn_search_book') + ': ' + title)}">${esc(t('btn_search_book'))} ↗</a></span></li>`;
         }).join('');
         const statusText = { fragments: t('works_fragments'), compiled: t('works_compiled'), none: t('works_none') }[info.status];
         const note = info.note ? I18n.pick(info.note) : statusText;
@@ -189,7 +196,8 @@ const Explorer = (() => {
         context.innerHTML = html ? `<article class="context-card">
             <button class="context-close" data-close-context aria-label="${esc(t('btn_close'))}">✕</button>${html}</article>` : '';
         // En el mapa, la ficha va debajo para no desplazar el mapa; en el resto, encima del listado.
-        if (state.tab === 'lineage') panel.after(context); else panel.before(context);
+        const isMap = state.tab === 'lineage' && state.lineageView === 'map';
+        if (isMap) panel.after(context); else panel.before(context);
     }
 
     // ---------- filtros visibles en la sección de conceptos ----------
@@ -236,7 +244,7 @@ const Explorer = (() => {
             btn.setAttribute('aria-selected', on);
         });
         lineage = null;
-        if (state.tab === 'lineage') {
+        if (state.tab === 'lineage' && state.lineageView === 'map') {
             lineage = Lineage.mount(panel.querySelector('[data-role="lineage"]'), id => select('author', id));
             if (state.focus?.type === 'author') lineage.select(state.focus.id, { scroll: true });
         }
@@ -325,7 +333,7 @@ const Explorer = (() => {
         refresh();
         pushRoute();
         onChange?.();
-        if (reveal && state.tab !== 'lineage') revealContext();
+        if (reveal && !(state.tab === 'lineage' && state.lineageView === 'map')) revealContext();
     }
 
     function remove(type) {
@@ -343,7 +351,7 @@ const Explorer = (() => {
 
     return {
         init(options) {
-            ({ onChange, openParadox, openConcept } = options);
+            ({ onChange, openParadox, openConcept, onReading } = options);
             root = document.querySelector('[data-view="explore"]');
             if (!root) return;
             panel = root.querySelector('[data-role="panel"]');
@@ -352,7 +360,7 @@ const Explorer = (() => {
             chipsEl = document.querySelector('[data-role="active-filters"]');
             selectsEl = document.querySelector('[data-role="filter-selects"]');
 
-            root.addEventListener('click', e => {
+            root.addEventListener('click', function (e) {
                 const tab = e.target.closest('[data-action="explore-tab"]');
                 if (tab) { state.tab = tab.dataset.tab; renderPanel(); renderContext(); pushRoute(); return; }
                 const pick = e.target.closest('[data-pick]');
@@ -361,11 +369,24 @@ const Explorer = (() => {
                 if (e.target.closest('[data-close-context]')) return remove(state.focus?.type || 'all');
                 const lin = e.target.closest('[data-lineage]');
                 if (lin) { state.tab = 'lineage'; select('author', lin.dataset.lineage, true); root.scrollIntoView({ behavior: 'smooth' }); return; }
+                const view = e.target.closest('[data-lineage-view]');
+                if (view) { state.lineageView = view.dataset.lineageView; renderPanel(); renderContext(); return; }
+                const reading = e.target.closest('[data-reading]');
+                if (reading) {
+                    ReadingList.cycle(reading.dataset.reading);
+                    reading.outerHTML = ReadingList.button(reading.dataset.reading, reading.closest('li')?.querySelector('.work-title')?.textContent || '');
+                    onReading?.();
+                    return;
+                }
                 const concept = e.target.closest('[data-concept]');
-                if (concept) return openConcept?.(concept.dataset.concept);
+                if (concept) {
+                    const ids = [...concept.closest('.chips').querySelectorAll('[data-concept]')].map(b => b.dataset.concept);
+                    const inContext = CONCEPTS.filter(this.predicate());
+                    return openConcept?.(concept.dataset.concept, inContext.length ? inContext : ids);
+                }
                 const par = e.target.closest('[data-paradox]');
                 if (par) openParadox?.(par.dataset.paradox);
-            });
+            }.bind(this));
             root.addEventListener('input', e => {
                 if (!e.target.matches('[data-role="author-search"]')) return;
                 state.authorQuery = e.target.value.trim();

@@ -5,8 +5,6 @@ const Theme = {
     },
     apply(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        const icon = document.getElementById('theme-icon');
-        if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
     },
     toggle() {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

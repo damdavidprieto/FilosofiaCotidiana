@@ -6,7 +6,7 @@
 const I18N_UI = {
     es: {
         // cabecera y navegación
-        header_title: "📖 Filosofía Cotidiana",
+        header_title: "Filosofía Cotidiana",
         header_subtitle: "Corrientes, autores y linajes del pensamiento aplicados a tu vida",
         header_tagline: "Explora a los grandes filósofos por corriente, época o autor, y llévalos a tu día a día",
         nav_explore: "Explorar",
@@ -18,7 +18,7 @@ const I18N_UI = {
         btn_top: "Volver arriba",
 
         // concepto del día y estadísticas
-        featured_label: "✨ Concepto del Día",
+        featured_label: "Concepto del día",
         featured_philosopher: "Autor",
         featured_school: "Corriente",
         featured_application: "En tu vida",
@@ -31,9 +31,10 @@ const I18N_UI = {
         stat_streak: "Racha 🔥",
         stat_favorites: "Favoritos",
         stat_days: "días",
+        stat_day: "día",
 
         // explorar
-        section_explore: "🧭 Explorar el pensamiento",
+        section_explore: "El mapa del pensamiento",
         explore_subtitle: "Entra por la corriente, la época o el autor, o recorre quién fue maestro de quién.",
         tab_schools: "Corrientes",
         tab_eras: "Épocas",
@@ -65,7 +66,7 @@ const I18N_UI = {
         lineage_note: "Solo se muestran relaciones bien documentadas; el linaje no pretende ser exhaustivo.",
 
         // conceptos
-        section_concepts: "📚 Conceptos Filosóficos",
+        section_concepts: "Conceptos",
         search_concepts: "Buscar por concepto, autor o idea…",
         filtering_by: "Filtrando por:",
         clear_filters: "Quitar filtros",
@@ -95,7 +96,7 @@ const I18N_UI = {
         btn_close: "Cerrar",
 
         // paradojas
-        section_paradoxes: "🎭 Paradojas Filosóficas",
+        section_paradoxes: "Paradojas y dilemas",
         paradoxes_subtitle: "Dilemas clásicos con su fuente y su historia real",
         search_paradoxes: "Buscar paradoja…",
         filter_all_paradoxes: "Todas",
@@ -106,7 +107,7 @@ const I18N_UI = {
         paradox_origin: "📚 Fuente",
 
         // bitácora
-        section_journal: "📝 Mi Bitácora de Reflexión",
+        section_journal: "Tu bitácora",
         journal_prompt: "Pregunta del día: ¿Cómo puedes aplicar la sabiduría a tu vida hoy?",
         journal_prompt_label: "Para reflexionar: {prompt}",
         journal_placeholder: "Escribe tu reflexión aquí. Solo tú lo verás...",
@@ -120,7 +121,7 @@ const I18N_UI = {
         alert_write_reflection: "Por favor escribe algo en tu reflexión.",
 
         // sobre el proyecto
-        section_about: "📚 Sobre este proyecto",
+        section_about: "Sobre este proyecto",
         about_description: "Filosofía Cotidiana acerca el pensamiento profundo a la vida real. Cada concepto incluye:",
         about_verified: "✓ Una cita traducida de una obra concreta, o la idea resumida (marcada como tal)",
         about_context: "✓ El autor, su corriente y su época, con su red de maestros",
@@ -144,10 +145,39 @@ const I18N_UI = {
         section_progress: "Tu progreso",
         stat_reflections: "Reflexiones",
         about_code: "Código abierto en GitHub",
+        featured_label_random: "Concepto al azar",
+        btn_back_today: "Volver al concepto del día",
+        lbl_browse: "Navegar entre conceptos",
+        btn_prev_item: "Anterior",
+        btn_next_item: "Siguiente",
+        swipe_hint: "Desliza para pasar",
+        reminder_title: "Recordatorio diario",
+        reminder_text: "Añade a tu calendario un aviso diario para leer el concepto del día. Funciona en el móvil sin instalar nada.",
+        reminder_time: "Hora",
+        btn_reminder: "Añadir al calendario",
+        reminder_event: "Concepto del día · Filosofía Cotidiana",
+        reminder_event_desc: "Tu dosis diaria de filosofía:",
+        reading_title: "Mi lista de lectura",
+        reading_want: "Por leer",
+        reading_read: "Leídas",
+        reading_empty: "Aún no has marcado obras. En la ficha de cada autor puedes marcar sus libros como «quiero leer» o «leída».",
+        rl_add: "+ Quiero leer",
+        rl_want: "📖 Por leer",
+        rl_read: "✓ Leída",
+        stat_read: "Obras leídas",
+        view_tree: "Árbol",
+        view_map: "Mapa",
+        tree_note: "Árbol de maestros directos. Quien tuvo dos maestros aparece bajo ambos. Las influencias se ven en la ficha de cada autor y en la vista de mapa.",
+        brand: "Filosofía Cotidiana",
+        eyebrow_explore: "Explorar",
+        eyebrow_concepts: "Biblioteca",
+        eyebrow_paradoxes: "Para pensar",
+        eyebrow_journal: "Tu espacio",
+        eyebrow_about: "El proyecto",
         footer_quote: "\"La filosofía no es solo para académicos. Es para todos los que se hacen preguntas.\""
     },
     pt: {
-        header_title: "📖 Filosofia Cotidiana",
+        header_title: "Filosofia Cotidiana",
         header_subtitle: "Correntes, autores e linhagens do pensamento aplicados à sua vida",
         header_tagline: "Explore os grandes filósofos por corrente, época ou autor e leve-os ao seu dia a dia",
         nav_explore: "Explorar",
@@ -158,7 +188,7 @@ const I18N_UI = {
         btn_theme: "Alternar tema claro/escuro",
         btn_top: "Voltar ao topo",
 
-        featured_label: "✨ Conceito do Dia",
+        featured_label: "Conceito do dia",
         featured_philosopher: "Autor",
         featured_school: "Corrente",
         featured_application: "Na sua vida",
@@ -171,8 +201,9 @@ const I18N_UI = {
         stat_streak: "Sequência 🔥",
         stat_favorites: "Favoritos",
         stat_days: "dias",
+        stat_day: "dia",
 
-        section_explore: "🧭 Explorar o pensamento",
+        section_explore: "O mapa do pensamento",
         explore_subtitle: "Entre pela corrente, pela época ou pelo autor, ou percorra quem foi mestre de quem.",
         tab_schools: "Correntes",
         tab_eras: "Épocas",
@@ -203,7 +234,7 @@ const I18N_UI = {
         btn_open_author: "Ver autor",
         lineage_note: "Só são mostradas relações bem documentadas; a linhagem não pretende ser exaustiva.",
 
-        section_concepts: "📚 Conceitos Filosóficos",
+        section_concepts: "Conceitos",
         search_concepts: "Buscar por conceito, autor ou ideia…",
         filtering_by: "Filtrando por:",
         clear_filters: "Remover filtros",
@@ -232,7 +263,7 @@ const I18N_UI = {
         btn_reflect: "Escrever uma reflexão",
         btn_close: "Fechar",
 
-        section_paradoxes: "🎭 Paradoxos Filosóficos",
+        section_paradoxes: "Paradoxos e dilemas",
         paradoxes_subtitle: "Dilemas clássicos com sua fonte e sua história real",
         search_paradoxes: "Buscar paradoxo…",
         filter_all_paradoxes: "Todos",
@@ -242,7 +273,7 @@ const I18N_UI = {
         paradox_application: "🎯 Para a sua vida",
         paradox_origin: "📚 Fonte",
 
-        section_journal: "📝 Meu Diário de Reflexão",
+        section_journal: "Seu diário",
         journal_prompt: "Pergunta do dia: como você pode aplicar a sabedoria à sua vida hoje?",
         journal_prompt_label: "Para refletir: {prompt}",
         journal_placeholder: "Escreva sua reflexão aqui. Apenas você verá...",
@@ -255,7 +286,7 @@ const I18N_UI = {
         alert_reflection_saved: "Reflexão salva. Excelente trabalho!",
         alert_write_reflection: "Por favor, escreva algo em sua reflexão.",
 
-        section_about: "📚 Sobre este projeto",
+        section_about: "Sobre este projeto",
         about_description: "A Filosofia Cotidiana aproxima o pensamento profundo da vida real. Cada conceito inclui:",
         about_verified: "✓ Uma citação traduzida de uma obra concreta, ou a ideia resumida (marcada como tal)",
         about_context: "✓ O autor, sua corrente e sua época, com sua rede de mestres",
@@ -279,6 +310,35 @@ const I18N_UI = {
         section_progress: "Seu progresso",
         stat_reflections: "Reflexões",
         about_code: "Código aberto no GitHub",
+        featured_label_random: "Conceito aleatório",
+        btn_back_today: "Voltar ao conceito do dia",
+        lbl_browse: "Navegar entre conceitos",
+        btn_prev_item: "Anterior",
+        btn_next_item: "Próximo",
+        swipe_hint: "Deslize para passar",
+        reminder_title: "Lembrete diário",
+        reminder_text: "Adicione ao seu calendário um aviso diário para ler o conceito do dia. Funciona no celular sem instalar nada.",
+        reminder_time: "Hora",
+        btn_reminder: "Adicionar ao calendário",
+        reminder_event: "Conceito do dia · Filosofia Cotidiana",
+        reminder_event_desc: "Sua dose diária de filosofia:",
+        reading_title: "Minha lista de leitura",
+        reading_want: "Para ler",
+        reading_read: "Lidas",
+        reading_empty: "Você ainda não marcou obras. Na ficha de cada autor você pode marcar seus livros como «quero ler» ou «lida».",
+        rl_add: "+ Quero ler",
+        rl_want: "📖 Para ler",
+        rl_read: "✓ Lida",
+        stat_read: "Obras lidas",
+        view_tree: "Árvore",
+        view_map: "Mapa",
+        tree_note: "Árvore de mestres diretos. Quem teve dois mestres aparece sob ambos. As influências aparecem na ficha de cada autor e na visualização de mapa.",
+        brand: "Filosofia Cotidiana",
+        eyebrow_explore: "Explorar",
+        eyebrow_concepts: "Biblioteca",
+        eyebrow_paradoxes: "Para pensar",
+        eyebrow_journal: "Seu espaço",
+        eyebrow_about: "O projeto",
         footer_quote: "\"A filosofia não é apenas para acadêmicos. É para todos os que fazem perguntas.\""
     }
 };
